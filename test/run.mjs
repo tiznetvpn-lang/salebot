@@ -1972,8 +1972,9 @@ if (chatScreen.includes('لوکیشن')) {
   await sendText(CHATU, String(chatPanelIdx));
   chatScreen = String(lastMsgTo(CHATU).params.text || '');
 }
-assert(chatScreen.includes('پلن را انتخاب کنید') && chatScreen.includes(purchasable.title),
-  'چت: فهرست پلن‌های همان لوکیشن با شماره و قیمت نمایش داده می‌شود');
+assert(chatScreen.includes('پلن را انتخاب کنید') && chatScreen.includes(purchasable.title)
+  && !chatScreen.includes(String(purchasable.gb)) && !chatScreen.includes(String(purchasable.days) + ' روز'),
+  'چت: فهرست انتخاب پلن فقط نام و قیمت را نشان می‌دهد، نه حجم و مدت');
 await sendText(CHATU, String(chatPlanIdx));
 assert(String(lastMsgTo(CHATU).params.text || '').includes('کد تخفیف'),
   'چت: بعد از انتخاب پلن، گرفتن کد تخفیف پیش از پرداخت پرسیده می‌شود');
@@ -2111,8 +2112,9 @@ const wizPlanData = lookupButtons(wizPlanMsg).map((b) => String(b.callback_data 
 assert(String(wizPlanMsg.params.text || '').includes('پلن را انتخاب کنید') && wizPlanMsg.method === 'editMessageText'
   && wizPlanData.includes('wz:pl:' + String(purchasable.plan_id)) && wizPlanData.includes('wz:b') && wizPlanData.includes('wz:x'),
   'چت: با زدن لوکیشن، پلن‌ها همان‌جا با دکمهٔ شیشه‌ای و راه بازگشت نشان داده می‌شوند (بدون پیام تازه)');
-assert(lookupButtons(wizPlanMsg).some((b) => String(b.text || '').includes(purchasable.title)),
-  'چت: هر دکمهٔ پلن نام و مشخصات همان پلن را نشان می‌دهد');
+const wizPlanButtons = lookupButtons(wizPlanMsg);
+assert(wizPlanButtons.some((b) => String(b.text || '') === purchasable.title + ' · ' + fmtTomanForTest(purchasable.price)),
+  'چت: دکمهٔ انتخاب پلن فقط نام پلن و قیمتش را نشان می‌دهد، بدون حجم یا مدت');
 
 await press(WIZU, 'wz:pl:' + String(purchasable.plan_id));
 const wizDiscMsg = lastUiMsg(WIZU);
