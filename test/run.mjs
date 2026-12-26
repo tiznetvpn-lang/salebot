@@ -402,8 +402,8 @@ assert(homeMsg && String(homeMsg.params.text || '').includes('تیزنت VPN | T
 const homeKb = (homeMsg.params.reply_markup.keyboard || []).flat();
 assert(JSON.stringify(homeKb.map(b => b.text)) === JSON.stringify(MAIN_KB_ALL) && homeKb.every(b => !b.web_app) && !homeMsg.params.reply_markup.inline_keyboard,
   'کیبورد پایین چت دکمهٔ «ورود به اپ» را با همان دوازده دکمهٔ منوی داخل چت و «منوی اصلی» دارد و هیچ web_app ای روی آن نیست');
-assert(homeMsg.params.reply_markup.resize_keyboard === true && homeMsg.params.reply_markup.is_persistent === true,
-  'کیبورد پایین چت ماندگار و اندازه‌گرد است تا بخش‌ها همیشه در دسترس باشند');
+assert(homeMsg.params.reply_markup.resize_keyboard === true && homeMsg.params.reply_markup.is_persistent !== true,
+  'کیبورد پایین چت اندازه‌گرد است اما به‌اجبار همیشه باز نمی‌ماند و کاربر می‌تواند آن را جمع کند');
 // دکمهٔ متنی پایین چت → ربات پیامی با دکمهٔ شیشه‌ای web_app می‌فرستد (تنها راهی که initData می‌گیرد).
 const entryTapAt = TG.length;
 await sendText(U1, '📱 ورود به اپ');

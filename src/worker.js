@@ -3848,7 +3848,7 @@ async function mainBotKeyboard(env) {
   return {
     keyboard: mainBotKeyboardRows(texts),
     resize_keyboard: true,
-    is_persistent: true,
+    // کیبورد نباید اجباری/همیشه‌باز بماند؛ کاربر می‌تواند آن را در تلگرام جمع کند.
     input_field_placeholder: 'بخشی را از پایین انتخاب کنید'
   };
 }
@@ -3856,7 +3856,6 @@ function mainBotReplyMarkup() {
   return { __main_kb: true, reply_markup: {
     keyboard: [[{ text: APP_ENTRY_TEXT }]],
     resize_keyboard: true,
-    is_persistent: true,
     input_field_placeholder: 'بخشی را از پایین انتخاب کنید'
   } };
 }
