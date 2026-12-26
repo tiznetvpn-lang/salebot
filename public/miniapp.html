@@ -28,9 +28,6 @@
       font-synthesis: none;
     }
     * { box-sizing: border-box; }
-    body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.13;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%23dff5ff' stroke-width='1.2' stroke-linecap='round' opacity='.82'%3E%3Cpath d='M25 12v26M14 18l22 14M36 18 14 32M81 62v27M70 68l22 15M92 68 70 83M54 42v14M48 46l12 7M60 46l-12 7'/%3E%3C/g%3E%3Ccircle cx='54' cy='16' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='13' cy='78' r='2' fill='%23e9f8ff'/%3E%3Ccircle cx='102' cy='30' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E");
-      background-size:112px 112px; }
     .shell { position:relative; z-index:1; }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
     html { background: var(--bg); scroll-behavior: smooth; }
@@ -1489,8 +1486,8 @@
        ۳) چیدمان‌ها auto-fit/minmax هستند، پس بین بریک‌پوینت‌ها هم درست‌اند.
        ══════════════════════════════════════════════════════════════════════ */
     :root {
-      --fs-3xs: clamp(8px, .22vw + 7.3px, 10px);
-      --fs-2xs: clamp(9px, .26vw + 8.15px, 11px);
+      --fs-3xs: clamp(10px, .22vw + 9.3px, 11px);
+      --fs-2xs: clamp(10px, .26vw + 9.15px, 12px);
       --fs-xs:  clamp(10px, .32vw + 9px, 12.5px);
       --fs-sm:  clamp(11px, .42vw + 9.65px, 14px);
       --fs-md:  clamp(12px, .55vw + 10.25px, 16px);
@@ -1628,7 +1625,7 @@
        • فاصله‌ها و تنفس بیشتر، خط‌های کم‌رنگ‌تر، سلسله‌مراتب روشن‌تر
        • شیشهٔ آبی و گرادیان‌های عمیق به‌جای کارت‌های تخت
        • حرکت‌های کوتاه و آرام (با احترام به prefers-reduced-motion)
-       هیچ ساختار HTML و هیچ قاعدهٔ تک‌خطیِ نمای کلی تغییر نمی‌کند.
+       ساختار نقش‌ها و مسیرها حفظ می‌شود؛ پنل مشتری در تب‌های هدفمند دسته‌بندی شده است.
        ══════════════════════════════════════════════════════════════════════ */
     :root {
       --glass: rgba(14, 59, 92, .72);
@@ -1645,7 +1642,7 @@
       --purple: #56b0f0;
     }
 
-    /* ── ۰) پس‌زمینهٔ زنده: شفق قرمز که آرام نفس می‌کشد ─────────────────── */
+    /* ── ۰) پس‌زمینهٔ زنده: شفق قطبی که آرام نفس می‌کشد ─────────────────── */
     body::before {
       content: "";
       position: fixed;
@@ -1664,6 +1661,9 @@
       from { transform: translate3d(0, -1.5%, 0) scale(1); }
       to { transform: translate3d(-3%, 3%, 0) scale(1.08); }
     }
+    body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.15;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%23dff5ff' stroke-width='1.2' stroke-linecap='round' opacity='.82'%3E%3Cpath d='M25 12v26M14 18l22 14M36 18 14 32M81 62v27M70 68l22 15M92 68 70 83M54 42v14M48 46l12 7M60 46l-12 7'/%3E%3C/g%3E%3Ccircle cx='54' cy='16' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='13' cy='78' r='2' fill='%23e9f8ff'/%3E%3Ccircle cx='102' cy='30' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-size:112px 112px; }
 
     .shell { position: relative; z-index: 1; }
 
@@ -2272,6 +2272,7 @@
     }
 
     .cv-phone { padding: 12px 13px; display: grid; gap: 8px; }
+    .cv-phone[hidden] { display:none !important; }
     .cv-phone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cv-phone-head h3 { margin: 0; font-size: var(--fs-xs); font-weight: 850; color: #f6f9fb; }
     .cv-phone-hint { margin: 0; color: #56b0f0; font-size: var(--fs-3xs); line-height: 1.75; }
@@ -2713,7 +2714,7 @@
       .stat-card, .cv-quick-tile, .btn-primary, .nav-btn, .outline-btn { transition: none; }
       .cv-quick-icon svg,
       .cv-wallet-charge svg, .cv-wallet-history svg,
-      .cv-buy svg svg, .cv-phone-send svg, #customerFreeClaim svg,
+      .cv-buy svg, .cv-phone-send svg, #customerFreeClaim svg,
       .mobile-nav button svg, .nav-btn svg, #customerFreeClaim svg, .bi,
       .customer-mode .customer-tabs [role="tab"]::before,
       .btn-primary::after, .cv-buy::after, .ag-primary::after, .cv-phone-save::after,
@@ -2760,7 +2761,7 @@
         radial-gradient(720px 480px at 4% 4%, rgba(150, 211, 255, .18), transparent 60%),
         linear-gradient(180deg, #10466d 0%, #092f4a 50%, #051e30 100%) !important;
     }
-    /* سطوح: شیشهٔ قرمز با درخشش لبهٔ بالا (براق) */
+    /* سطوح: شیشهٔ آبی یخی با درخشش لبهٔ بالا */
     .panel, .stat-card, .table-wrap {
       border-color: rgba(168, 219, 255, .20);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 16px 38px rgba(2, 24, 40, .5);
@@ -3659,8 +3660,8 @@
           </div>
 
           <div class="cv-quick">
-            <button class="cv-quick-tile" type="button" data-customer-quick="plans"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 9.5h16l-1.3-5H5.3L4 9.5ZM5 9.5v9A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-9"/></svg></span><strong>خرید سرویس</strong></button>
-            <button class="cv-quick-tile" type="button" data-customer-quick="mysubs"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><strong>سرویس‌های من</strong></button>
+            <button class="cv-quick-tile" type="button" data-customer-quick="plans"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 9.5h16l-1.3-5H5.3L4 9.5ZM5 9.5v9A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-9"/></svg></span><strong>خرید</strong></button>
+            <button class="cv-quick-tile" type="button" data-customer-quick="mysubs"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><strong>اشتراک‌ها</strong></button>
             <button class="cv-quick-tile" type="button" data-customer-quick="wallet"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><rect x="3" y="8" width="18" height="11" rx="3"/><path d="M16 13.5h2"/></svg></span><strong>کیف پول</strong></button>
             <button class="cv-quick-tile" type="button" data-customer-quick="support"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></span><strong>پشتیبانی</strong></button>
           </div>
@@ -3692,7 +3693,16 @@
           <div class="cv-notice" id="customerNotice">🔒 پرداخت بانکی با مبلغ تومان و معادل ریالی روشن انجام می‌شود؛ رسید دستی برای تأیید ادمین همین‌جا ثبت می‌شود.</div>        </div>
       </section>
       <section class="customer-tab-panel" id="customerTabServices" role="tabpanel" aria-labelledby="customerTabButtonServices" hidden>
-        <div class="cv-shell">          <article class="cv-card cv-free" id="customerFreeCard" aria-labelledby="customerFreeTitle">
+        <div class="cv-shell">
+          <article class="cv-card cv-subs">
+            <div class="cv-card-head">
+              <div><h3>اشتراک‌های من</h3><p id="customerSubCaption">وضعیت زندهٔ اشتراک‌های شما</p></div>
+              <span class="status paid" id="customerSubCount">۰ اشتراک</span>
+            </div>
+            <div class="cv-sub-list" id="customerSubsList"><div class="cv-empty">برای نمایش اشتراک‌ها، مینی‌اپ را از داخل ربات باز کنید.</div></div>
+          </article>
+
+          <article class="cv-card cv-free" id="customerFreeCard" aria-labelledby="customerFreeTitle">
             <div class="cv-card-head">
               <div><h3 id="customerFreeTitle">اشتراک رایگان</h3><p id="customerFreeDescription">در صورت فعال‌بودن، یک اشتراک رایگان از سرور انتخاب‌شده دریافت کنید.</p></div>
               <span class="status pending" id="customerFreeBadge">در حال بررسی</span>
@@ -3709,14 +3719,6 @@
               <span class="status paid" id="customerFreeHistoryCount">۰ اشتراک</span>
             </div>
             <div class="cv-free-history" id="customerFreeHistory"><div class="empty-state">در حال بارگذاری…</div></div>
-          </article>
-
-          <article class="cv-card cv-subs">
-            <div class="cv-card-head">
-              <div><h3>اشتراک‌های من</h3><p id="customerSubCaption">وضعیت زندهٔ اشتراک‌های شما</p></div>
-              <span class="status paid" id="customerSubCount">۰ اشتراک</span>
-            </div>
-            <div class="cv-sub-list" id="customerSubsList"><div class="cv-empty">برای نمایش اشتراک‌ها، مینی‌اپ را از داخل ربات باز کنید.</div></div>
           </article>
 
         </div>
