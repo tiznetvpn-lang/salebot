@@ -1238,29 +1238,31 @@
     .cv-free-item-actions button { min-height:32px; padding:0 11px; border-radius:10px; font-size:10px; }
 
     /* ── کارت پلن (فشرده) ─────────────────────────────────────────────── */
-    .cv-plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:9px; align-items:start; }
-    .cv-plan { display:grid; gap:8px; padding:12px; align-content:start; }
-    .cv-plan-top { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
-    .cv-plan-title { display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 auto; }
-    .cv-winter-art { width:58px; height:48px; flex:0 0 58px; overflow:visible; filter:drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); }
+    .cv-plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:9px; align-items:start; }
+    .cv-plan { display:grid; gap:7px; padding:10px 11px; align-content:start; }
+    .cv-plan-top { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; }
+    .cv-plan-title { display:flex; align-items:center; gap:6px; min-width:0; flex:1 1 auto; }
+    .cv-winter-art { width:38px; height:32px; flex:0 0 38px; overflow:visible; filter:drop-shadow(0 3px 6px rgba(0, 0, 0, .25)); }
     .cv-plan-top h3 { margin:0; min-width:0; font-size:13.5px; font-weight:850; color:var(--cv-ink); line-height:1.5;
       overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .cv-chip { flex:0 0 auto; max-width:50%; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:750;
       color:#d5e1e9; border:1px solid rgba(86, 176, 240, .28); background:rgba(86, 176, 240, .12);
       overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .cv-specs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; min-width:0; }
-    .cv-spec { min-width:0; padding:6px 8px; border-radius:10px; border:1px solid rgba(86, 176, 240, .13); background:rgba(9, 40, 63, .45); }
-    .cv-spec small { display:block; color:#56b0f0; font-size:10px; line-height:1.6; }
-    .cv-spec strong { display:block; margin-top:1px; color:var(--cv-ink); font-size:12px; font-weight:800; line-height:1.4;
+    .cv-plan-bottom { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0;
+      padding-top:6px; border-top:1px solid rgba(86, 176, 240, .13); }
+    .cv-specs { display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 auto; }
+    .cv-spec { display:flex; align-items:baseline; gap:3px; min-width:0; padding:4px 6px; border-radius:9px;
+      border:1px solid rgba(86, 176, 240, .13); background:rgba(9, 40, 63, .45); }
+    .cv-spec small { color:#56b0f0; font-size:10px; line-height:1.35; white-space:nowrap; }
+    .cv-spec strong { display:block; min-width:0; color:var(--cv-ink); font-size:10.5px; font-weight:800; line-height:1.35;
       overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .cv-plan-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0;
-      padding-top:8px; border-top:1px solid rgba(86, 176, 240, .13); }
-    .cv-price { min-width:0; color:#ffffff; font-size:16px; font-weight:850; line-height:1.25;
+    .cv-plan-foot { display:flex; align-items:center; gap:6px; min-width:0; flex:0 0 auto; }
+    .cv-price { min-width:0; color:#ffffff; font-size:13px; font-weight:850; line-height:1.2;
       overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .cv-price small { margin-right:2px; font-size:10px; font-weight:600; color:var(--cv-muted); }
-    .cv-buy { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
-      min-height:40px; padding:0 13px; border:0; border-radius:11px; cursor:pointer;
-      font:inherit; font-size:11.5px; font-weight:800; color:#0a2940;
+    .cv-price small { margin-right:1px; font-size:10px; font-weight:600; color:var(--cv-muted); }
+    .cv-buy { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+      min-height:32px; padding:0 8px; border:0; border-radius:10px; cursor:pointer;
+      font:inherit; font-size:10px; font-weight:800; color:#0a2940;
       background:linear-gradient(110deg,#cfdce5,#56b0f0); box-shadow:0 8px 18px rgba(62, 165, 238, .32);
       transition:filter .18s; }
     .cv-buy span { white-space:nowrap; }
@@ -1477,13 +1479,10 @@
     .topup-presets .outline-btn.is-active { border-color:rgba(126, 193, 241, .62); color:#c6d6e1; background:#13507c; }
     @media (max-width:420px) { .topup-presets { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     /* ══════════════════════════════════════════════════════════════════════
-       لایهٔ «تک‌خطی و سیال» — نمای کلی مدیر و نمای مشتری (۱.۸.۱۶)
-       قاعدهٔ این لایه: هیچ نوشته‌ای در این دو نما به خط دوم نمی‌رود.
-       ۱) اندازهٔ فونت با clamp() پیوسته با عرض صفحه رشد می‌کند؛ پس متن در
-          هر عرضی جا می‌شود بدون اینکه بشکند (از ۳۲۰px تا ۴K).
-       ۲) اگر متنی از ظرفش بلندتر بود، با «…» کوتاه می‌شود؛ هرگز وسط کلمه
-          نمی‌شکند و از کارت بیرون نمی‌زند.
-       ۳) چیدمان‌ها auto-fit/minmax هستند، پس بین بریک‌پوینت‌ها هم درست‌اند.
+       لایهٔ تایپوگرافی سیال و چیدمان واکنش‌گرا (۱.۸.۱۶)
+       متن‌های کوتاه در یک خط می‌مانند؛ توضیحات و مقادیر بلند در عرض کم
+       اجازهٔ شکست خط دارند تا از کارت و پنل بیرون نزنند.
+       اندازهٔ فونت با clamp() و گریدها با auto-fit/minmax پیوسته تنظیم می‌شوند.
        ══════════════════════════════════════════════════════════════════════ */
     :root {
       --fs-3xs: clamp(10px, .22vw + 9.3px, 11px);
@@ -1496,10 +1495,7 @@
       --fs-2xl: clamp(18px, 1.5vw + 13.2px, 30px);
     }
 
-    /* ── ۱) قانون تک‌خطی ───────────────────────────────────────────────── */
-    #overviewPage, #overviewPage *, #storePage, #storePage * { white-space: nowrap; }
-
-    /* ── ۲) متن‌های بلند: کوتاه‌سازی با «…» به‌جای شکستن ────────────────── */
+    /* ── ۱) متن‌های کوتاه تک‌خطی؛ متن بلند فقط در ظرف‌های محدود ellipsis می‌شود ── */
     #overviewPage :is(.hero p, .hero h1, .eyebrow, .panel-head h3, .panel-head p,
         .section-title h2, .section-title p, .page-top p, .mini-note, .stat-top > span,
         .stat-value, .stat-foot > span, .legend-item, .legend-name, .legend-row strong,
@@ -2276,21 +2272,7 @@
     .cv-phone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cv-phone-head h3 { margin: 0; font-size: var(--fs-xs); font-weight: 850; color: #f6f9fb; }
     .cv-phone-hint { margin: 0; color: #56b0f0; font-size: var(--fs-3xs); line-height: 1.75; }
-    .cv-phone-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 7px; }
-    .cv-phone-row[hidden] { display: none; }
-    .cv-phone-input {
-      min-width: 0; min-height: 36px; padding: 0 11px; border-radius: 10px;
-      font: inherit; font-size: var(--fs-2xs); color: #f6f9fb; direction: ltr; text-align: center;
-      border: 1px solid rgba(86, 176, 240, .24); background: rgba(9, 38, 58, .72);
-    }
-    .cv-phone-input::placeholder { color: #329fed; }
-    .cv-phone-save {
-      min-height: 36px; padding: 0 8px; border: 0; border-radius: 10px; cursor: pointer;
-      font: inherit; font-size: var(--fs-2xs); font-weight: 800; color: #0c3552;
-      background: linear-gradient(115deg, #d0dde6, #56b0f0 55%, #49aaef);
-      box-shadow: 0 12px 24px -16px rgba(86, 176, 240, .9);
-    }
-    .cv-phone-save:active { transform: scale(.98); }
+    .cv-phone-number { display:inline-block; direction:ltr; unicode-bidi:isolate; text-align:left; }
     .cv-phone-send {
       display: inline-flex; align-items: center; gap: 6px; justify-self: start;
       padding: 5px 2px; border: 0; background: none; cursor: pointer;
@@ -2462,7 +2444,6 @@
     .btn-primary,
     .cv-buy,
     .ag-primary,
-    .cv-phone-save,
     .cv-wallet-charge {
       position: relative;
       isolation: isolate;
@@ -2540,7 +2521,6 @@
     .ag-channel::after,
     .cv-buy::after,
     .ag-primary::after,
-    .cv-phone-save::after,
     .cv-wallet-charge::after,
     .mobile-nav button::after {
       content: "";
@@ -2565,7 +2545,6 @@
     .table-action:active::after,
     .ag-secondary:active::after,
     .ag-channel:active::after,
-    .cv-phone-save:active::after,
     .mobile-nav button:active::after {
       animation: gl-sweep .62s var(--ease-out) 1;
     }
@@ -2717,7 +2696,6 @@
       .cv-buy svg, .cv-phone-send svg, #customerFreeClaim svg,
       .mobile-nav button svg, .nav-btn svg, #customerFreeClaim svg, .bi,
       .customer-mode .customer-tabs [role="tab"]::before,
-      .btn-primary::after, .cv-buy::after, .ag-primary::after, .cv-phone-save::after,
       .cv-wallet-charge::after { animation: none !important; }
       .cv-quick-tile, .cv-wallet-history, .btn-secondary, .outline-btn,
       .ag-secondary, .ag-channel, .nav-btn, .mobile-nav button { transition: none; }
@@ -3149,6 +3127,75 @@
       .retention-facts, .agent-summary-grid, .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .analytics-chart { height: 76px; gap: 2px; }
     }
+
+    /* کارت‌های پلن: یک ردیف اطلاعات/قیمت برای کاهش ارتفاع، با حداقل عرض امن موبایل */
+    .cv-plans { grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+    .cv-plan { gap:6px; padding:9px 10px; }
+    .cv-plan-bottom { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;
+      padding-top:5px; border-top:1px solid rgba(140, 207, 255, .16); }
+    .cv-specs { display:flex; align-items:center; gap:4px; min-width:0; flex:1 1 auto; }
+    .cv-spec { display:flex; align-items:baseline; gap:3px; min-width:0; padding:3px 5px; border-radius:8px; }
+    .cv-spec small { font-size:10px; white-space:nowrap; }
+    .cv-spec strong { font-size:10px; }
+    .cv-plan-foot { display:flex; align-items:center; gap:5px; min-width:0; flex:0 0 auto; padding:0; border:0; }
+    .cv-price { font-size:13px; letter-spacing:0; }
+    .cv-price small { font-size:10px; }
+    .cv-buy { min-height:31px; padding:0 7px; border-radius:9px; font-size:10px; }
+    .cv-winter-art { width:36px; height:30px; flex-basis:36px; }
+    @media (max-width:360px) {
+      .cv-plan { padding-inline:8px; }
+      .cv-plan-bottom { gap:4px; }
+      .cv-specs { gap:3px; }
+      .cv-spec { padding-inline:4px; }
+      .cv-plan-foot { gap:4px; }
+      .cv-price { font-size:12px; }
+      .cv-buy { padding-inline:6px; }
+    }
+
+    /* جلوگیری نهایی از بیرون‌زدن متن‌های بلند، به‌ویژه در پنل‌های مشتری و کارت‌های موبایل */
+    #overviewPage :is(.hero p, .panel-head p, .section-title p, .page-top p, .mini-note, .empty-state),
+    #storePage :is(.cv-card p, .cv-empty, .cv-notice, .cv-card-head p, .cv-sec-title p,
+      .cv-hero-copy p, .cv-free-item small, .cv-sub-head small, .cv-tx-main small,
+      .cv-pending-head small, .referral-link-box code) {
+      min-width:0; max-width:100%; white-space:normal !important; overflow-wrap:anywhere;
+      word-break:normal; line-height:1.65;
+    }
+    #overviewPage .panel-head > div, #overviewPage .section-title > div,
+    #storePage .cv-card-head > div, #storePage .cv-sec-title > *,
+    #storePage .cv-sub-head > div, #storePage .cv-tx-main, #storePage .cv-pending-head > div {
+      min-width:0; max-width:100%;
+    }
+    @media (max-width:760px) {
+      .table-wrap tbody td { white-space:normal !important; overflow:visible; overflow-wrap:anywhere;
+        word-break:normal; text-overflow:clip; align-items:flex-start; }
+      .table-wrap tbody td::before { flex:0 1 38%; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+      .table-wrap tbody td > span, .table-wrap tbody td > strong, .table-wrap tbody td > small,
+      .table-wrap tbody td > b, .table-wrap tbody td > a, .table-wrap tbody td > em,
+      .customer-cell > span:last-child, .table-wrap .cell, .cell-main, .cell-sub {
+        min-width:0; max-width:100%; white-space:normal !important; overflow:visible;
+        overflow-wrap:anywhere; word-break:normal; text-overflow:clip;
+      }
+    }
+    /* تب سرویس‌ها: عنوان/وضعیت/مصرف/هدیه باید در کارت باریک واقعاً wrap شوند. */
+    #customerTabServices .cv-sub-head > div, #customerTabServices .cv-free-item > div:first-child {
+      min-width:0; max-width:100%; flex:1 1 0;
+    }
+    #customerTabServices .cv-sub-head strong, #customerTabServices .cv-sub-head small,
+    #customerTabServices .cv-free-item strong, #customerTabServices .cv-free-item small,
+    #customerTabServices .cv-usage-label b {
+      min-width:0; max-width:100%; white-space:normal !important; overflow:visible;
+      overflow-wrap:anywhere; word-break:normal; text-overflow:clip;
+    }
+    #customerTabServices .cv-sub-head .status {
+      flex:0 1 auto; max-width:35%; white-space:normal; overflow-wrap:anywhere; text-align:center;
+    }
+    #customerTabServices .cv-usage-label > *, #customerTabServices .cv-free-item-actions {
+      min-width:0; max-width:100%;
+    }
+    #customerTabServices .cv-free-item-actions button {
+      min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; min-height:34px;
+    }
+
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -3671,11 +3718,7 @@
               <span class="cv-chip" id="customerPhoneBadge">ثبت نشده</span>
             </div>
             <p class="cv-phone-hint" id="customerPhoneHint">برای تکمیل حساب، شمارهٔ خودتان را ثبت کنید.</p>
-            <div class="cv-phone-row">
-              <input class="cv-phone-input" id="customerPhoneInput" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="۰۹۱۲۱۲۳۴۵۶۷" aria-label="شمارهٔ موبایل">
-              <button class="cv-phone-save" id="customerPhoneSave" type="button">ثبت</button>
-            </div>
-            <button class="cv-phone-send" id="customerPhoneSend" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg><span>ارسال شماره با تلگرام</span></button>
+            <button class="cv-phone-send" id="customerPhoneSend" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg><span>ارسال شمارهٔ خودم با تلگرام</span></button>
             <div class="mini-note" id="customerPhoneStatus" role="status" aria-live="polite"></div>
           </article>
 
@@ -5024,7 +5067,7 @@
       el.innerHTML=managedPlans.map(p=>{
         const state=p.archived?'آرشیوی':p.enabled?'فعال':'غیرفعال';
         const servers=p.panel_ids&&p.panel_ids.includes('all')?'همهٔ سرورها':(p.servers||[]).join('، ')||'همهٔ سرورها (پلن قدیمی)';
-        return `<div class="managed-item"><div class="managed-main"><strong>${esc(p.title)}</strong><span class="managed-meta">${fmt(p.gb)} گیگ · ${fmt(p.days)} روز · ${money(p.price)}</span><span class="managed-meta">سرورها: ${esc(servers)}</span></div><span class="status ${p.enabled?'paid':'pending'}">${state}</span><div class="managed-actions"><button class="table-action" data-plan-edit="${esc(p.id)}">ویرایش</button><button class="table-action" data-plan-toggle="${esc(p.id)}">${p.enabled?'غیرفعال':'فعال'}</button></div></div>`;
+        return `<div class="managed-item"><div class="managed-main"><strong>${esc(p.title)}</strong><span class="managed-meta">${fmt(p.gb)} گیگ · ${fmt(p.days)} روز · ${money(p.price)}</span><span class="managed-meta">سرورها: ${esc(servers)}</span></div><span class="status ${p.enabled?'paid':'pending'}">${state}</span><div class="managed-actions"><button class="table-action" data-plan-move="${esc(p.id)}" data-direction="up">⬆️ بالا</button><button class="table-action" data-plan-move="${esc(p.id)}" data-direction="down">⬇️ پایین</button><button class="table-action" data-plan-edit="${esc(p.id)}">ویرایش</button><button class="table-action" data-plan-toggle="${esc(p.id)}">${p.enabled?'غیرفعال':'فعال'}</button></div></div>`;
       }).join('');
     }
     async function loadManagedPlans() {
@@ -5466,7 +5509,7 @@
         const unlimited=Number(p.gb)===0||Number(p.gb)>=100000;
         const size=unlimited?'نامحدود':fmt(p.gb)+' گیگ';
         const buy=!isPreview&&p.panel_id&&p.plan_id?`<button class="cv-buy" type="button" data-buy-panel="${esc(p.panel_id)}" data-buy-plan="${esc(p.plan_id)}"><span>خرید</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`:'<button class="cv-buy" type="button" data-demo-action><span>مشاهده</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>';
-        return `<article class="cv-card cv-plan"><div class="cv-plan-top"><div class="cv-plan-title"><svg class="cv-winter-art" viewBox="0 0 96 72" role="img" aria-label="آدم‌برفی و بلورهای برف"><title>آدم‌برفی و بلورهای برف</title><g fill="none" stroke="#c8edff" stroke-width="2" stroke-linecap="round"><path d="M18 11v24M8 17l20 12M28 17 8 29M15 14l3 3 3-3M15 32l3-3 3 3M8 17l4 1M28 17l-4 1M8 29l4-1M28 29l-4-1"/><path d="M76 8v17M69 12l14 9M83 12l-14 9"/></g><path d="M42 62c0-12 7-20 17-20s17 8 17 20z" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><circle cx="59" cy="31" r="12" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><path d="M50 27l9-12 9 12z" fill="#398fc8" stroke="#b9e3f8" stroke-width="1.5"/><circle cx="55" cy="31" r="1.2" fill="#24506b"/><circle cx="63" cy="31" r="1.2" fill="#24506b"/><path d="m58 35 2 1-2 1M49 46h20" fill="none" stroke="#70bfe8" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="47" r="1.3" fill="#347faa"/><circle cx="15" cy="52" r="2" fill="#e9f8ff"/><circle cx="84" cy="48" r="2" fill="#e9f8ff"/></svg><h3>${esc(p.title||'پلن')}</h3></div><span class="cv-chip">${esc(p.panel_name||'سرور')}</span></div><div class="cv-specs"><div class="cv-spec"><small>حجم</small><strong>${esc(size)}</strong></div><div class="cv-spec"><small>مدت</small><strong>${fmt(p.days||0)} روز</strong></div></div><div class="cv-plan-foot"><div class="cv-price">${fmt(p.price||0)} <small>تومان</small></div>${buy}</div></article>`;
+        return `<article class="cv-card cv-plan"><div class="cv-plan-top"><div class="cv-plan-title"><svg class="cv-winter-art" viewBox="0 0 96 72" role="img" aria-label="آدم‌برفی و بلورهای برف"><title>آدم‌برفی و بلورهای برف</title><g fill="none" stroke="#c8edff" stroke-width="2" stroke-linecap="round"><path d="M18 11v24M8 17l20 12M28 17 8 29M15 14l3 3 3-3M15 32l3-3 3 3M8 17l4 1M28 17l-4 1M8 29l4-1M28 29l-4-1"/><path d="M76 8v17M69 12l14 9M83 12l-14 9"/></g><path d="M42 62c0-12 7-20 17-20s17 8 17 20z" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><circle cx="59" cy="31" r="12" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><path d="M50 27l9-12 9 12z" fill="#398fc8" stroke="#b9e3f8" stroke-width="1.5"/><circle cx="55" cy="31" r="1.2" fill="#24506b"/><circle cx="63" cy="31" r="1.2" fill="#24506b"/><path d="m58 35 2 1-2 1M49 46h20" fill="none" stroke="#70bfe8" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="47" r="1.3" fill="#347faa"/><circle cx="15" cy="52" r="2" fill="#e9f8ff"/><circle cx="84" cy="48" r="2" fill="#e9f8ff"/></svg><h3>${esc(p.title||'پلن')}</h3></div><span class="cv-chip">${esc(p.panel_name||'سرور')}</span></div><div class="cv-plan-bottom"><div class="cv-specs"><div class="cv-spec"><small>حجم</small><strong>${esc(size)}</strong></div><div class="cv-spec"><small>مدت</small><strong>${fmt(p.days||0)} روز</strong></div></div><div class="cv-plan-foot"><div class="cv-price">${fmt(p.price||0)} <small>تومان</small></div>${buy}</div></div></article>`;
       }).join('') || '<article class="cv-card cv-plan"><div class="cv-plan-top"><h3>فعلاً پلن فعالی وجود ندارد</h3></div><p class="cv-empty">برای راهنمایی با پشتیبانی فروشگاه تماس بگیرید.</p></article>';
       const caption=document.getElementById('customerPlansCaption');if(caption)caption.textContent=isPreview?'پیش‌نمایش طراحی؛ مبالغ نمونه‌ای.':'مبلغ‌ها به تومان؛ معادل ریالی پیش از پرداخت.';
       const notice=document.getElementById('customerNotice');if(notice)notice.textContent=isPreview?'پیش‌نمایش طراحی؛ خرید واقعی داخل Telegram.':'پرداخت و ارسال رسید، همین‌جا و بدون خروج از اپ.';
@@ -5841,8 +5884,8 @@
       try{await api('/api/miniapp/admin/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});closeModal();await loadManagedPlans();await loadPlans();toast('پلن ذخیره شد و فهرست فروش به‌روز شد.');}
       catch(e){toast(adminErrorText(e.message));}
     }
-    async function planAction(id,action) {
-      try{await api('/api/miniapp/admin/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,action:action})});await loadManagedPlans();await loadPlans();toast(action==='toggle'?'وضعیت پلن به‌روز شد.':'پلن آرشیو شد.');}
+    async function planAction(id,action,direction) {
+      try{await api('/api/miniapp/admin/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,action:action,direction:direction})});await loadManagedPlans();await loadPlans();toast(action==='toggle'?'وضعیت پلن به‌روز شد.':action==='move'?'ترتیب پلن‌ها ذخیره شد.':'پلن آرشیو شد.');}
       catch(e){toast(adminErrorText(e.message));}
     }
     async function panelAction(id,action) {
@@ -6545,6 +6588,7 @@
       const discountEdit=e.target.closest('[data-discount-edit]');if(discountEdit){editDiscount(discountEdit.dataset.discountEdit);return;}
       const discountToggle=e.target.closest('[data-discount-toggle]');if(discountToggle){discountAction(discountToggle.dataset.discountToggle,'toggle');return;}
       const discountDelete=e.target.closest('[data-discount-delete]');if(discountDelete){discountAction(discountDelete.dataset.discountDelete,'delete');return;}
+      const planMove=e.target.closest('[data-plan-move]');if(planMove){planAction(planMove.dataset.planMove,'move',planMove.dataset.direction);return;}
       const planEdit=e.target.closest('[data-plan-edit]');if(planEdit){const p=managedPlans.find(x=>String(x.id)===String(planEdit.dataset.planEdit));if(p)openPlanEditor(p);return;}
       const planToggle=e.target.closest('[data-plan-toggle]');if(planToggle){planAction(planToggle.dataset.planToggle,'toggle');return;}
       const panelEdit=e.target.closest('[data-panel-edit]');if(panelEdit){editPanel(panelEdit.dataset.panelEdit);return;}
@@ -6619,10 +6663,6 @@
     document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'})));
     const phoneSendBtn=document.getElementById('customerPhoneSend');
     if(phoneSendBtn)phoneSendBtn.addEventListener('click',phoneRequestContact);
-    const phoneSaveBtn=document.getElementById('customerPhoneSave');
-    if(phoneSaveBtn)phoneSaveBtn.addEventListener('click',()=>savePhoneFromCard());
-    const phoneInputEl=document.getElementById('customerPhoneInput');
-    if(phoneInputEl)phoneInputEl.addEventListener('keydown',(ev)=>{if(ev.key==='Enter'){ev.preventDefault();savePhoneFromCard();}});
     renderButtonLook(null);
     let ownerRole=false;
     function renderManagers(model){
@@ -6913,7 +6953,7 @@
       const desc=document.createElement('p');
       desc.textContent=needsJoin
         ?'بعد از عضویت، دکمهٔ «عضو شدم، بررسی کن» را بزنید تا دسترسی باز شود.'
-        :'برای ادامه، شمارهٔ خودتان را بفرستید تا حساب شما کامل شود.';
+        :'برای ادامه، شمارهٔ ایرانیِ همین حساب تلگرام را با دکمهٔ زیر بفرستید؛ شمارهٔ تایپ‌شده پذیرفته نیست.';
       card.append(icon,title,desc);
       if(needsJoin&&channels.length){
         const box=document.createElement('div');
@@ -6960,7 +7000,7 @@
         sendBtn.addEventListener('click',async()=>{
           const setStatus=(msg,isError)=>{status.className='ag-state'+(isError?' error':'');status.textContent=msg;};
           if(!(tg&&typeof tg.requestContact==='function')){
-            setStatus('این نسخهٔ تلگرام اجازهٔ ارسال خودکار نمی‌دهد؛ شماره را دستی وارد کنید.',true);
+            setStatus('این نسخهٔ تلگرام ارسال امن شماره را پشتیبانی نمی‌کند؛ مینی‌اپ را در نسخهٔ به‌روز تلگرام باز کنید. ثبت دستی ممکن نیست.',true);
             return;
           }
           sendBtn.disabled=true;
@@ -6972,35 +7012,7 @@
             sendBtn.disabled=false;
           }
         });
-        const or=document.createElement('div');
-        or.className='ag-or';
-        or.textContent='یا شماره را دستی وارد کنید';
-        const row=document.createElement('div');
-        row.className='ag-row';
-        const input=document.createElement('input');
-        input.className='ag-input';input.type='tel';input.inputMode='tel';
-        input.autocomplete='tel';input.placeholder='۰۹۱۲۱۲۳۴۵۶۷ یا +۴۹…';input.maxLength=20;
-        const saveBtn=document.createElement('button');
-        saveBtn.type='button';saveBtn.className='ag-secondary';
-        saveBtn.textContent='ثبت شماره';
-        saveBtn.addEventListener('click',async()=>{
-          const raw=String(input.value||'').trim();
-          if(!raw){status.className='ag-state error';status.textContent='شماره را وارد کنید.';return;}
-          saveBtn.disabled=true;
-          try{
-            const res=await api('/api/miniapp/phone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:raw})});
-            status.className='ag-state';
-            status.textContent='شماره ثبت شد؛ در حال ورود…';
-            if(res&&res.access&&!res.access.blocked){location.reload();return;}
-            wrap.replaceWith(renderAccessGate(res&&res.access?res.access:Object.assign({},access,{phone_verified:true,blocked:false})));
-          }catch(e){
-            status.className='ag-state error';
-            status.textContent=e&&e.message==='invalid_phone'?'شمارهٔ واردشده معتبر نیست.':'ثبت شماره ناموفق بود.';
-            saveBtn.disabled=false;
-          }
-        });
-        row.append(input,saveBtn);
-        phoneBox.append(sendBtn,or,row);
+        phoneBox.append(sendBtn);
         card.insertBefore(phoneBox,primary);
       }
       card.appendChild(status);
@@ -7028,21 +7040,30 @@
         }catch(_){}
       },5000);
     }
-    let phoneEditMode=false;
     // ثبت شماره‌ای که تلگرام با requestContact برمی‌گرداند؛ پکیج امضاشدهٔ تلگرام
     // مستقیم به سرور می‌رود تا بدون انتظار برای پیام چت، همان لحظه تأیید شود.
-    async function saveSignedPhoneContact(info){
+    async function saveSignedPhoneContact(info,onStatus){
       const raw=info&&typeof info.response==='string'?info.response:'';
       if(!raw)return false;
       try{
         const res=await api('/api/miniapp/phone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact_raw:raw})});
-        phoneVerified=true;phoneEditMode=false;myPhone=String((res&&res.phone)||myPhone||'');
+        phoneVerified=true;myPhone=String((res&&res.phone)||myPhone||'');
         if(document.getElementById('accessGate')){location.reload();return true;}
         refreshPhoneCard();
         toast('شماره ثبت شد.');
         if(res&&res.access&&res.access.blocked){showAccessGate(res.access);}
         return true;
-      }catch(_){return false;}
+      }catch(e){
+        if(e&&e.message==='iranian_phone_required'){
+          if(onStatus)onStatus('شمارهٔ ارسال‌شده ایرانی نیست؛ فقط شمارهٔ موبایل ایرانِ همین حساب تلگرام تأیید می‌شود.',true);
+          return 'rejected';
+        }
+        if(e&&e.message==='contact_user_mismatch'){
+          if(onStatus)onStatus('این شماره به حساب تلگرام شما تعلق ندارد؛ شمارهٔ خودتان را ارسال کنید.',true);
+          return 'rejected';
+        }
+        return false;
+      }
     }
     // اگر تلگرام فقط پیام کنتاکت را به چت بفرستد (نسخه‌های قدیمی‌تر)، وضعیت را
     // خودکار تا ~۳۵ ثانیه بررسی می‌کنیم؛ دیگر لازم نیست کاربر صفحه را تازه کند.
@@ -7054,7 +7075,7 @@
         tries++;
         if(tries>14){
           clearInterval(timer);if(phonePollTimer===timer)phonePollTimer=null;
-          if(onStatus)onStatus('شماره هنوز تأیید نشد. اگر پیام شماره در چت ارسال شده، همان دکمه را دوباره بزنید یا شماره را دستی وارد کنید.',true);
+          if(onStatus)onStatus('شماره هنوز تأیید نشده است. فقط شمارهٔ ایرانیِ همین حساب تلگرام قابل تأیید است؛ دکمه را دوباره بزنید.',true);
           return;
         }
         if(document.visibilityState==='hidden')return;
@@ -7074,14 +7095,16 @@
         try{
           tg.requestContact(async(shared,info)=>{
             if(!shared){
-              if(onStatus)onStatus('ارسال شماره لغو شد؛ می‌توانید شماره را دستی وارد کنید.',true);
+              if(onStatus)onStatus('ارسال شماره لغو شد؛ برای ادامه باید شمارهٔ خودتان را با تلگرام بفرستید.',true);
               finish(false);
               return;
             }
             if(onStatus)onStatus('شماره از تلگرام دریافت شد؛ در حال تأیید…',false);
-            if(await saveSignedPhoneContact(info)){finish(true);return;}
+            const saved=await saveSignedPhoneContact(info,onStatus);
+            if(saved===true){finish(true);return;}
+            if(saved==='rejected'){finish(false);return;}
             pollPhoneConfirmation(onStatus,(boot)=>{
-              phoneVerified=true;phoneEditMode=false;myPhone=String((boot&&boot.phone)||myPhone||'');
+              phoneVerified=true;myPhone=String((boot&&boot.phone)||myPhone||'');
               if(document.getElementById('accessGate')){location.reload();return;}
               refreshPhoneCard();
               if(onStatus)onStatus('شماره ثبت شد.',false);
@@ -7097,28 +7120,25 @@
       if(!card)return;
       const badge=document.getElementById('customerPhoneBadge');
       const hint=document.getElementById('customerPhoneHint');
-      const input=document.getElementById('customerPhoneInput');
-      const row=input&&input.parentElement;
-      const save=document.getElementById('customerPhoneSave');
       const send=document.getElementById('customerPhoneSend');
       const status=document.getElementById('customerPhoneStatus');
-      if(!phoneVerified)phoneEditMode=false;
       card.hidden=false;
-      const editing=!phoneVerified||phoneEditMode;
       if(badge){
         badge.textContent=phoneVerified?'ثبت شده':'ثبت نشده';
         badge.classList.toggle('good',phoneVerified);
       }
       if(hint){
-        hint.textContent=phoneVerified
-          ?'شمارهٔ ثبت‌شده: '+myPhone
-          :'برای تکمیل حساب، شمارهٔ خودتان را ثبت کنید.';
+        if(phoneVerified){
+          hint.replaceChildren(document.createTextNode('شمارهٔ ثبت‌شده: '));
+          const phone=document.createElement('bdi');
+          phone.className='cv-phone-number';phone.dir='ltr';phone.textContent=myPhone;
+          hint.appendChild(phone);
+        }else hint.textContent='برای تکمیل حساب، شمارهٔ خودتان را ثبت کنید.';
       }
-      if(row)row.hidden=!editing;
-      if(status&&!editing)status.textContent='';
+      if(status&&phoneVerified)status.textContent='';
       if(send){
         const label=send.querySelector('span');
-        if(label)label.textContent=phoneVerified?(phoneEditMode?'بستن':'تغییر شماره'):'ارسال شماره با تلگرام';
+        if(label)label.textContent=phoneVerified?'تغییر شماره با تلگرام':'ارسال شمارهٔ خودم با تلگرام';
       }
     }
     function renderCustomerPhoneCard(){ refreshPhoneCard(); }
@@ -7129,59 +7149,19 @@
         status.classList.toggle('error',!!isError);
         status.textContent=msg;
       };
-      if(phoneVerified&&!phoneEditMode){
-        phoneEditMode=true;
-        refreshPhoneCard();
-        const input=document.getElementById('customerPhoneInput');
-        if(input){input.focus();input.select&&input.select();}
-        reveal('شمارهٔ جدید را وارد و «ثبت» را بزنید (۰۹… یا +۴۹…).',false);
-        return;
-      }
-      if(phoneVerified&&phoneEditMode){
-        phoneEditMode=false;
-        refreshPhoneCard();
-        return;
-      }
       const send=document.getElementById('customerPhoneSend');
       if(send)send.disabled=true;
       try{
-        const handled=await requestTelegramContact(reveal);
-        if(!handled&&!(tg&&typeof tg.requestContact==='function')){
-          const input=document.getElementById('customerPhoneInput');
-          if(input)input.focus();
-          reveal('این نسخهٔ تلگرام ارسال خودکار را پشتیبانی نمی‌کند؛ شماره را دستی وارد و ثبت کنید.',true);
+        if(!(tg&&typeof tg.requestContact==='function')){
+          reveal('برای تأیید امن، مینی‌اپ را از داخل نسخهٔ به‌روز تلگرام باز کنید؛ ثبت دستی شماره امکان‌پذیر نیست.',true);
+          return;
         }
+        const handled=await requestTelegramContact(reveal);
+        if(!handled&&!(tg&&typeof tg.requestContact==='function'))
+          reveal('تلگرام امکان ارسال امن شماره را فراهم نکرد. دوباره تلاش کنید.',true);
       }finally{
         if(send)send.disabled=false;
       }
-    }
-    function savePhoneFromCard(raw){
-      const status=document.getElementById('customerPhoneStatus');
-      const inputEl=document.getElementById('customerPhoneInput');
-      const value=String(raw==null?(inputEl?inputEl.value:'') : raw)||'';
-      const fail=(msg)=>{ if(status){status.textContent=msg;status.classList.add('error');} };
-      const done=(msg)=>{ if(status){status.textContent=msg;status.classList.remove('error');} };
-      if(status)status.classList.remove('error');
-      if(!value.trim()){fail('شماره را وارد کنید.');return Promise.resolve(false);}
-      const save=document.getElementById('customerPhoneSave');
-      if(save)save.disabled=true;
-      return api('/api/miniapp/phone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:value.trim()})})
-        .then((res)=>{
-          phoneVerified=true;
-          phoneEditMode=false;
-          myPhone=String((res&&res.phone)||'');
-          if(inputEl)inputEl.value='';
-          refreshPhoneCard();
-          done('شماره ثبت شد.');
-          toast('شماره ثبت شد.');
-          if(res&&res.access&&res.access.blocked){showAccessGate(res.access);}
-          return true;
-        })
-        .catch((e)=>{
-          fail(e&&e.message==='invalid_phone'?'شمارهٔ واردشده معتبر نیست.':'ثبت شماره ناموفق بود؛ دوباره تلاش کنید.');
-          return false;
-        })
-        .then((r)=>{ if(save)save.disabled=false; return r; });
     }
     function showWebLogin(message, botUsername) {
       const wrap=document.createElement('div');
