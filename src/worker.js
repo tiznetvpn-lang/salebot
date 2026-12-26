@@ -2312,7 +2312,7 @@ var qrcode = function() {
 }));
 
 
-const VERSION = '1.8.63-ubuntu26.65';
+const VERSION = '1.8.64-ubuntu26.66';
 const STATE_TTL = 1800; // ثانیه — انقضای وضعیت انتظار ورودی کاربر
 const SHETAB_AMOUNT_TTL = 30 * 86400; // رزرو مبلغ یکتا پس از سفارش/پرداخت
 const SHETAB_ORDER_TTL_MS = 45 * 60 * 1000;    // سفارش خودکار پرداخت‌نشده پس از این مدت آزاد می‌شود
@@ -3848,7 +3848,7 @@ async function mainBotKeyboard(env) {
   return {
     keyboard: mainBotKeyboardRows(texts),
     resize_keyboard: true,
-    is_persistent: true,
+    // کیبورد نباید اجباری/همیشه‌باز بماند؛ کاربر می‌تواند آن را در تلگرام جمع کند.
     input_field_placeholder: 'بخشی را از پایین انتخاب کنید'
   };
 }
@@ -3856,7 +3856,6 @@ function mainBotReplyMarkup() {
   return { __main_kb: true, reply_markup: {
     keyboard: [[{ text: APP_ENTRY_TEXT }]],
     resize_keyboard: true,
-    is_persistent: true,
     input_field_placeholder: 'بخشی را از پایین انتخاب کنید'
   } };
 }
@@ -5131,16 +5130,14 @@ async function chatShowChatPlans(env, chatId, u, panelId, subSid, messageId) {
     return true;
   }
   await setState(env, u.tg_id, 'cw_plan', { panel_id: String(panelId), sub_sid: subSid ? String(subSid) : '' });
-  // هر پلن یک دکمهٔ شیشه‌ای با همان مشخصات؛ انتخاب پلن دیگر شماره نمی‌خواهد.
+  // هنگام انتخاب، فقط نام پلن و قیمت دیده شود؛ جزئیات حجم/مدت پس از انتخاب نمایش داده می‌شوند.
   const rows = list.map((p) => [BTN(
-    (Number(p.gb) === 0 ? '♾ ' : '📦 ') + wizLabel(p.title, 30) + ' · ' +
-      (Number(p.gb) === 0 ? 'نامحدود' : fmtGB(p.gb)) + ' · ' + faNum(p.days) + ' روز · ' + fmtToman(p.price),
+    wizLabel(p.title, 30) + ' · ' + fmtToman(p.price),
     WIZ_PREFIX + 'pl:' + p.id
   )]);
   const backBtn = subSid ? BTN('◀️ بازگشت به اشتراک', WIZ_PREFIX + 's:' + subSid) : BTN('◀️ لوکیشن‌ها', WIZ_PREFIX + 'b');
   rows.push([backBtn, BTN('❌ انصراف', WIZ_PREFIX + 'x')]);
-  const lines = list.map((p) => (Number(p.gb) === 0 ? '♾' : '📦') + ' ' +
-    esc(p.title) + ' · ' + (Number(p.gb) === 0 ? 'نامحدود' : fmtGB(p.gb)) + ' · ' + faNum(p.days) + ' روز · ' + fmtToman(p.price)).join('\n');
+  const lines = list.map((p) => esc(p.title) + ' · ' + fmtToman(p.price)).join('\n');
   const text = (sub ? '🔄 <b>تمدید / ارتقای اشتراک</b>\n\n' : '🛍 <b>خرید اشتراک</b>\n\n') +
     '🖥 سرور: <b>' + esc(panel.name) + '</b>\n\n<b>پلن را انتخاب کنید:</b>\n\n' + lines;
   if (messageId) { try { await editMsg(env, chatId, messageId, text, wizKB(rows)); return true; } catch (e) {} }
@@ -6359,7 +6356,7 @@ async function showPlans(env, chatId, messageId, pid, sid) {
     else await msg(env, chatId, t, KB([[BTN('◀️ برگشت', back)]]));
     return;
   }
-  const rows = list.map((p) => [BTN((Number(p.gb) === 0 ? '♾ ' : '📦 ') + p.title + ' | ' + (Number(p.gb) === 0 ? 'نامحدود' : p.gb + 'G') + ' | ' + p.days + 'روز | ' + Number(p.price).toLocaleString('en-US'), (sid ? 'rp:' + sid + ':' : 'bl:' + pid + ':') + p.id)]);
+  const rows = list.map((p) => [BTN(wizLabel(p.title, 30) + ' · ' + fmtToman(p.price), (sid ? 'rp:' + sid + ':' : 'bl:' + pid + ':') + p.id)]);
   rows.push([BTN('◀️ برگشت', sid ? 'sub:' + sid : 'buy')]);
   const t = '🖥 سرور: <b>' + esc(panel.name) + '</b>\n📦 <b>انتخاب پلن:</b>';
   if (messageId) await editMsg(env, chatId, messageId, t, KB(rows));

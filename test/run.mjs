@@ -298,8 +298,14 @@ console.log('— TiznetVPN Shop Bot integration test —');
 const miniAppSource = fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8');
 assert(miniAppSource.includes('const remain=s.days_remaining') && miniAppSource.includes('${esc(remain)}') && !miniAppSource.includes('${esc(rem)}'), 'قالب اشتراک مشتری متغیر روزهای باقی‌مانده را بدون ReferenceError نشان می‌دهد');
 const yekanLicense = fs.readFileSync(path.join(here, '..', 'public', 'assets', 'Yekan-OFL.txt'), 'utf8');
-assert(miniAppSource.includes('--bg: #4a0911') && miniAppSource.includes('--brand-blue:#a60b18') && miniAppSource.includes("font-family:'Yekan',Vazirmatn") && miniAppSource.includes('/assets/Yekan.woff2') && fs.statSync(path.join(here, '..', 'public', 'assets', 'Yekan.woff2')).size > 10000 && yekanLicense.includes('SIL Open Font License, Version 1.1') && miniAppSource.includes('/assets/Vazirmatn-Arabic.woff2') && miniAppSource.includes('/assets/Vazirmatn-Latin.woff2'), 'فونت جایگزین Yekan با فایل و مجوز OFL 1.1 محلی جاسازی شده و Vazirmatn fallback آن است');
+assert(miniAppSource.includes('--bg: #092f4a') && miniAppSource.includes('--brand-blue:#0b65a6') && miniAppSource.includes("font-family:'Yekan',Vazirmatn") && miniAppSource.includes('/assets/Yekan.woff2') && fs.statSync(path.join(here, '..', 'public', 'assets', 'Yekan.woff2')).size > 10000 && yekanLicense.includes('SIL Open Font License, Version 1.1') && miniAppSource.includes('/assets/Vazirmatn-Arabic.woff2') && miniAppSource.includes('/assets/Vazirmatn-Latin.woff2'), 'فونت جایگزین Yekan با فایل و مجوز OFL 1.1 محلی جاسازی شده و Vazirmatn fallback آن است');
 assert(!miniAppSource.includes('#87182f') && !miniAppSource.includes('#ff343d') && !miniAppSource.includes('--ruby-') && miniAppSource.includes('subscription-delivery-card') && miniAppSource.includes('cv-plan-foot'), 'رنگ‌های برند قدیمی از Mini App پاک شده‌اند؛ پالت آبی و کارت فروش جدید حفظ شده است');
+const servicesTabMarkup = miniAppSource.slice(miniAppSource.indexOf('id="customerTabServices"'), miniAppSource.indexOf('id="customerTabOrders"'));
+assert(servicesTabMarkup.indexOf('class="cv-card cv-subs"') < servicesTabMarkup.indexOf('id="customerFreeCard"') && servicesTabMarkup.indexOf('id="customerFreeCard"') < servicesTabMarkup.indexOf('id="customerFreeHistoryCard"'), 'تب سرویس‌ها اشتراک‌های فعال را قبل از دریافت اشتراک رایگان و سوابق رایگان نشان می‌دهد');
+assert(miniAppSource.includes('.cv-phone[hidden] { display:none !important; }') && miniAppSource.includes('--fs-3xs: clamp(10px,'), 'ویژگی hidden کارت تلفن با display:grid خنثی نمی‌شود و متن‌های ریز حداقل ۱۰ پیکسل می‌مانند');
+assert(miniAppSource.includes('body::after { content:""; position:fixed') && miniAppSource.includes('آدم‌برفی و بلورهای برف') && miniAppSource.includes('تم زمستانی آبی و سفید') && !miniAppSource.includes('همه قرمزِ براق'), 'نقش برف، تصویر زمستانی پلن و توضیحات تم با طراحی آبی‌وسفید هم‌راستا هستند');
+assert(!miniAppSource.includes('id="customerRefresh"') && !miniAppSource.includes('data-customer-refresh'), 'هیچ دکمهٔ تازه‌سازی مشتری یا کنترل ظاهری بی‌کارکردی به رابط برنگشته است');
+assert(miniAppSource.includes('position:fixed; left:0; right:0; bottom:0; z-index:60') && miniAppSource.includes('padding-bottom:calc(6px + var(--safe-bottom))'), 'نوار شش‌تب مشتری پایین صفحه ثابت و با ناحیهٔ امن دستگاه فاصله‌گذاری شده است');
 assert(!miniAppSource.includes('id="menuToggle"') && !miniAppSource.includes('id="notifyBtn"') && miniAppSource.includes('id="mobileNav"') && miniAppSource.includes('id="accountTrigger"'), 'دکمهٔ همبرگری و زنگ حذف شده‌اند؛ ناوبری پایین و جزئیات حساب حفظ شده‌اند');
 assert(miniAppSource.includes('data-dashboard-drill="revenue"') && miniAppSource.includes('data-drill-method') && miniAppSource.includes('data-drill-plan') && miniAppSource.includes('clearDashboardDrill'), 'مدیر می‌تواند از KPIها، روش پرداخت و پلن‌ها به فهرست جزئیات drill-down کند');
 assert(miniAppSource.includes('customerTransactionsList') && miniAppSource.includes('data-subscription-delete') && miniAppSource.includes('data-upgrade-sub') && miniAppSource.includes('data-upgrade-plan') && miniAppSource.includes("mode==='upgrade'") && miniAppSource.includes('مبلغ کامل پلن جدید') && miniAppSource.includes('کپی مبلغ ریالی'), 'نمای مشتری سابقهٔ تراکنش، حذف امن، انتخاب پلن جدید با قیمت کامل و کپی مبلغ ریالی دارد');
@@ -396,8 +402,8 @@ assert(homeMsg && String(homeMsg.params.text || '').includes('تیزنت VPN | T
 const homeKb = (homeMsg.params.reply_markup.keyboard || []).flat();
 assert(JSON.stringify(homeKb.map(b => b.text)) === JSON.stringify(MAIN_KB_ALL) && homeKb.every(b => !b.web_app) && !homeMsg.params.reply_markup.inline_keyboard,
   'کیبورد پایین چت دکمهٔ «ورود به اپ» را با همان دوازده دکمهٔ منوی داخل چت و «منوی اصلی» دارد و هیچ web_app ای روی آن نیست');
-assert(homeMsg.params.reply_markup.resize_keyboard === true && homeMsg.params.reply_markup.is_persistent === true,
-  'کیبورد پایین چت ماندگار و اندازه‌گرد است تا بخش‌ها همیشه در دسترس باشند');
+assert(homeMsg.params.reply_markup.resize_keyboard === true && homeMsg.params.reply_markup.is_persistent !== true,
+  'کیبورد پایین چت اندازه‌گرد است اما به‌اجبار همیشه باز نمی‌ماند و کاربر می‌تواند آن را جمع کند');
 // دکمهٔ متنی پایین چت → ربات پیامی با دکمهٔ شیشه‌ای web_app می‌فرستد (تنها راهی که initData می‌گیرد).
 const entryTapAt = TG.length;
 await sendText(U1, '📱 ورود به اپ');
@@ -1370,15 +1376,15 @@ assert(deniedPlanWrite.status === 403, 'کاربر عادی امکان ایجا�
 assert(miniAppSource.includes('/api/miniapp/checkout') && miniAppSource.includes('data-buy-panel') && miniAppSource.includes('data-pay-method'), 'رابط مشتری مسیر انتخاب پلن و پرداخت مستقیم Mini App را دارد');
 assert(!miniAppSource.includes('ادامه خرید در ربات') && !miniAppSource.includes('تمدید در ربات'), 'خرید و تمدید از رابط مشتری به ربات هدایت نمی‌شود');
 assert(!miniAppSource.includes('data-customer-manage') && miniAppSource.includes('data-customer-open') && miniAppSource.includes('function openCustomerManager'), 'دکمهٔ مدیریت مشتری حذف شده و ردیف مشتری برای بازکردن پرونده قابل کلیک است');
-assert(['data-customer-tab="buy"','data-customer-tab="orders"','data-customer-tab="history"','data-customer-tab="referrals"'].every(x => miniAppSource.includes(x)) && miniAppSource.includes('function setCustomerTab') && ['customerTabBuy','customerTabOrders','customerTabHistory','customerTabReferrals'].every(id => miniAppSource.split('id="'+id+'"').length === 2) && miniAppSource.includes('>عضوگیری</button>'), 'نمای مشتری تب‌های خرید، سفارشات، تاریخچه و عضوگیری دارد و برای هر تب فقط یک پنل شناسه‌دار وجود دارد');
-assert(miniAppSource.includes('id="customerKpis"') && miniAppSource.includes('id="customerWalletCard"') && miniAppSource.includes('id="customerWalletCharge"') && miniAppSource.includes('id="customerWalletHistory"') && miniAppSource.includes('id="customerRefresh"') && miniAppSource.includes('id="customerGreeting"') && miniAppSource.includes('function renderCustomerOverview') && miniAppSource.includes('function handleCustomerQuick') && ['plans','mysubs','wallet','support'].every(x => miniAppSource.includes('data-customer-quick="'+x+'"')), 'نمای مشتری کارت خوش‌آمد، KPI، کارت کیف پول با شارژ/تاریخچه و میان‌برهای خرید/سرویس/کیف پول/پشتیبانی دارد');
+assert(['data-customer-tab="home"','data-customer-tab="buy"','data-customer-tab="services"','data-customer-tab="orders"','data-customer-tab="history"','data-customer-tab="referrals"'].every(x => miniAppSource.includes(x)) && miniAppSource.includes("const allowed=['home','buy','services','orders','history','referrals']") && ['customerTabHome','customerTabBuy','customerTabServices','customerTabOrders','customerTabHistory','customerTabReferrals'].every(id => miniAppSource.split('id="'+id+'"').length === 2) && miniAppSource.includes('>دعوت</button>'), 'نمای مشتری شش تب هدفمند خانه، خرید، سرویس، سفارش، تراکنش و دعوت دارد و برای هرکدام فقط یک پنل است');
+assert(miniAppSource.includes('id="customerKpis"') && miniAppSource.includes('id="customerWalletCard"') && miniAppSource.includes('id="customerWalletCharge"') && miniAppSource.includes('id="customerWalletHistory"') && !miniAppSource.includes('id="customerRefresh"') && miniAppSource.includes('id="customerGreeting"') && miniAppSource.includes('function renderCustomerOverview') && miniAppSource.includes('function handleCustomerQuick') && ['plans','mysubs','wallet','support'].every(x => miniAppSource.includes('data-customer-quick="'+x+'"')), 'نمای مشتری کارت خوش‌آمد، KPI، کارت کیف پول با شارژ/تاریخچه و میان‌برهای خرید/سرویس/کیف پول/پشتیبانی دارد');
 assert(/\.customer-mode \.customer-tabs \{[^}]*position:fixed/.test(miniAppSource) && /\.customer-mode \.customer-tabs \{[^}]*bottom:0/.test(miniAppSource) && miniAppSource.includes('padding-bottom:86px;') && miniAppSource.includes('padding-bottom:calc(86px + var(--safe-bottom));') && miniAppSource.includes('mask-image:url("data:image/svg+xml') && miniAppSource.includes('function renderPendingOrders') && miniAppSource.includes('cv-pending-icon') && miniAppSource.includes('data-customer-tab="buy"]::before') && miniAppSource.includes('.customer-mode .customer-tabs [role="tab"] {') && (miniAppSource.match(/padding-bottom:calc\(6px \+ var\(--safe-bottom\)\)/g)||[]).length === 1, 'نوار ناوبری مشتری ثابتِ پایین صفحه است (در همهٔ اندازه‌ها)، فضای خالی انتهای محتوا دارد و آیکن تب‌ها و بنر سفارش در انتظار حفظ شده‌اند');
 assert(!miniAppSource.includes('.customer-mode .main { max-width:600px') && !miniAppSource.includes('.customer-mode .plans-grid { grid-template-columns:minmax(0,1fr) !important') && !miniAppSource.includes('.customer-mode .store-plan { min-height:0; padding:16px'), 'نمای مشتری چیدمان ریسپانسیو پایه (عرض صفحه و گرید پلن‌ها) را بازنویسی نمی‌کند');
-assert(miniAppSource.indexOf('id="customerTabBuy"') < miniAppSource.indexOf('class="cv-card cv-hero"') && miniAppSource.indexOf('class="cv-card cv-hero"') < miniAppSource.indexOf('id="customerTabOrders"') && miniAppSource.indexOf('class="customer-tabs"') > miniAppSource.indexOf('id="customerTabReferrals"'), 'خلاصهٔ حساب داخل تب خانه است و نوار ناوبری بعد از پنل‌ها قرار دارد تا در میانهٔ صفحه نیفتد');
+assert(miniAppSource.indexOf('id="customerTabHome"') < miniAppSource.indexOf('class="cv-card cv-hero"') && miniAppSource.indexOf('class="cv-card cv-hero"') < miniAppSource.indexOf('id="customerTabOrders"') && miniAppSource.indexOf('class="customer-tabs"') > miniAppSource.indexOf('id="customerTabReferrals"'), 'خلاصهٔ حساب داخل تب خانه است و نوار ناوبری بعد از پنل‌ها قرار دارد تا در میانهٔ صفحه نیفتد');
 assert(/\.customer-mode #storePage \{[^}]*animation-name:fadeInNoTransform/.test(miniAppSource) && miniAppSource.includes('@keyframes fadeInNoTransform { from { opacity:0; } to { opacity:1; } }') && !/\.customer-mode #storePage \{[^}]*transform/.test(miniAppSource), 'صفحهٔ فروشگاه در نمای مشتری فقط opacity را انیمیت می‌کند؛ ترنسفورم ماندگار fadeIn نوار پایین را از حالت fixed خارج نمی‌کند');
 assert(miniAppSource.indexOf('class="customer-tabs"') > miniAppSource.indexOf('id="mobileNav"') - 4000 && !/class="page[^"]*"[^]*?class="customer-tabs"/.test(miniAppSource.slice(miniAppSource.indexOf('id="storePage"'))), 'نوار ناوبری مشتری بیرون از المان‌های .page قرار دارد تا ترنسفورم انیمیشن آن را از حالت ثابت خارج نکند');
 assert(miniAppSource.includes('.customer-tabs { display:none; }') && miniAppSource.includes('.customer-mode .mobile-nav { display:none !important; }'), 'نوار ناوبری مشتری فقط در نمای مشتری دیده می‌شود و نوار موبایل قدیمی در این حالت غیرفعال است');
-assert(miniAppSource.includes('body.customer-mode {') && miniAppSource.includes('#270609') && miniAppSource.includes('background-attachment:fixed') && miniAppSource.includes('backdrop-filter:blur(18px)') && miniAppSource.includes('.customer-mode .customer-tabs [role="tab"][aria-selected="true"]::after'), 'طرح نمای مشتری از پس‌زمینهٔ قرمز عمیق، کارت‌های شیشه‌ای و نشانگر تب فعال استفاده می‌کند');
+assert(miniAppSource.includes('body.customer-mode {') && miniAppSource.includes('#061927') && miniAppSource.includes('background-attachment:fixed') && miniAppSource.includes('backdrop-filter:blur(18px)') && miniAppSource.includes('.customer-mode .customer-tabs [role="tab"][aria-selected="true"]::after'), 'طرح نمای مشتری از پس‌زمینهٔ قرمز عمیق، کارت‌های شیشه‌ای و نشانگر تب فعال استفاده می‌کند');
 assert((miniAppSource.match(/class="cv-stat"/g)||[]).length === 4 && miniAppSource.includes("`<div class=\"cv-stat\"><small>") && miniAppSource.includes('.cv-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr))') && !miniAppSource.includes('kpiIcons'), 'نوار آمار مشتری سه شاخص فشرده را در یک ردیف نشان می‌دهد (بدون تکرار موجودی کیف پول)');
 assert(!miniAppSource.includes('.customer-mode .main { max-width:600px') && !miniAppSource.includes('.customer-mode .plans-grid { grid-template-columns:minmax(0,1fr) !important') && !miniAppSource.includes('.customer-mode .store-plan { min-height:0; padding:16px') && !miniAppSource.includes('padding-bottom:calc(122px + var(--safe-bottom)) !important'), 'نمای مشتری چیدمان ریسپانسیو پایه (عرض، گرید پلن‌ها، کارت‌ها و حاشیهٔ پایین) را بازنویسی نمی‌کند');
 // ---------- تحویل اشتراک: QR و لینک ریسپانسیو، بدون اسکرول افقی (۱.۸.۳۳) ----------
@@ -1405,41 +1411,30 @@ assert(downloadsBlock && ['android','ios','windows','github'].every(k => downloa
 assert(miniAppSource.includes('<a class="') && miniAppSource.includes('target="_blank" rel="noopener noreferrer" data-open-url=') && !miniAppSource.includes('<button type="button" data-open-url=') && miniAppSource.includes('.hiddify-downloads button, .hiddify-downloads a {'), 'دکمه‌های دانلود مینی‌اپ لینک واقعی (a href) هستند، نه دکمهٔ بی‌مقصد؛ حتی بدون پل تلگرام هم باز می‌شوند');
 assert(src.includes('function qrZlibStored') && src.includes('function qrDeflate') && src.includes("qrcode(0, 'L')") && src.includes('function safeQrDataUrl') && src.includes("qr_data_url: await safeQrDataUrl(link)"), 'تولید QR در Worker بدون وابستگی به CompressionStream هم کار می‌کند و برای لینک‌های بلند تلاش دوباره دارد');
 assert(miniAppSource.includes('function legacyCopy') && miniAppSource.includes('execCommand') && miniAppSource.includes('height:auto; margin:0 auto; object-fit:contain'), 'کپی لینک در وب‌ویو تلگرام جایگزین دارد و تصویر QR بدون وابستگی به aspect-ratio اندازه می‌گیرد');
-assert(miniAppSource.includes('--bg: #4a0911') && miniAppSource.includes('--brand-blue:#a60b18') && miniAppSource.includes('.cv-wallet') && !miniAppSource.includes('#6d4aff') && !miniAppSource.includes('#1b1626'), 'پالت قرمز پررنگ براق در نمای مشتری اعمال شده و رنگ بنفش مرجع کپی نشده است');
-assert(fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8').includes('data-agent-list-toggle=') && fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8').includes('غیرفعال‌کردن'), 'فهرست نمایندگان دکمهٔ مستقیم فعال/غیرفعال‌کردن با تأیید دارد');
-assert(fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8').includes('cv-winter-art') && fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8').includes('انار و آدم‌برفی زمستانی'), 'کارت هر پلن تصویر تزئینی یلدایی/زمستانی دارد');
-assert(workerSource.includes("const VERSION = '1.8.63-ubuntu26.65';"), 'شمارهٔ نسخهٔ سرور 1.8.63-ubuntu26.65 است و در «بررسی اتصال» همین دیده می‌شود');
-assert(miniAppSource.includes('تم زندهٔ قرمز') && miniAppSource.includes('.cv-wallet {\n      position: relative; overflow: hidden; padding: 16px 16px 14px;') && miniAppSource.includes('--accent-grad: linear-gradient(115deg, #f05663, #ec2132 52%, #8e0914)'), 'تم زندهٔ قرمز براق روی کارت‌ها و کیف پول اعمال شده است (شیشه، گرادیان عمیق، درخشش لبه)');
-assert(miniAppSource.includes('body::before {') && miniAppSource.includes('.shell { position: relative; z-index: 1; }') && miniAppSource.includes('@keyframes auroraDrift'), 'پس‌زمینهٔ شفقِ رنگی زیر محتوای اپ قرار می‌گیرد و روی کلیک‌ها اثر ندارد');
-assert(miniAppSource.includes('--purple: #d6112a;') && !miniAppSource.includes('#a8b5ff') && !miniAppSource.includes('#6d4aff'), 'هیچ رنگ بنفشی در پالت نمانده است؛ همهٔ تأکیدها قرمز پررنگ‌اند');
-assert(miniAppSource.includes('id="settingsEditorPanel"') && miniAppSource.includes('data-stab="look"') && miniAppSource.includes('function showSettingsGroup') && !miniAppSource.includes('settingCommission') && !miniAppSource.includes('settingMinWithdraw'), 'تنظیمات مینی‌اپ در پنج سربرگ (فروشگاه، پرداخت، اشتراک رایگان، دکمه‌ها، پشتیبان) گروه‌بندی شده و کارت‌های «درصد کمیسیون» و «حداقل برداشت» حذف شده‌اند');
-// ---------- قرمز پررنگ براق در کل سامانه (۱.۸.۳۲) ----------
-const hueOfRgb2 = (r, g, b) => {
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  if (!d) return 0;
-  let h;
-  if (max === r) h = ((g - b) / d) % 6;
-  else if (max === g) h = (b - r) / d + 2;
-  else h = (r - g) / d + 4;
-  h *= 60;
-  return h < 0 ? h + 360 : h;
+assert(miniAppSource.includes('--bg: #092f4a') && miniAppSource.includes('--brand-blue:#0b65a6') && miniAppSource.includes('.cv-wallet'), 'پالت آبی یخی و سطوح سفید/آبی در رابط مشتری اعمال شده است');
+assert(miniAppSource.includes('body::before {') && miniAppSource.includes("stroke='%23dff5ff'") && miniAppSource.includes('aria-label="آدم‌برفی و بلورهای برف"') && miniAppSource.includes('prefers-reduced-motion:reduce'), 'الگوی هندسی دانه‌های برف و تصویر آدم‌برفی در تم زمستانی با کاهش حرکت سازگار است');
+assert(!miniAppSource.includes('id="customerRefresh"') && !miniAppSource.includes("getElementById('customerRefresh')"), 'کنترل تازه‌سازی حذف شده و هیچ listener یتیمی ندارد');
+assert(miniAppSource.indexOf('id="customerTabHome"') < miniAppSource.indexOf('class="cv-card cv-hero"') && miniAppSource.indexOf('id="customerTabBuy"') < miniAppSource.indexOf('id="storePlans"') && miniAppSource.indexOf('id="storePlans"') < miniAppSource.indexOf('id="customerTabServices"') && miniAppSource.indexOf('id="customerTabServices"') < miniAppSource.indexOf('id="customerFreeCard"') && miniAppSource.indexOf('id="customerTabOrders"') < miniAppSource.indexOf('id="customerPendingOrders"'), 'خانه، خرید، سرویس‌ها و سفارش‌ها پنل‌های جدا و مسیر خرید کوتاه دارند');
+assert(miniAppSource.includes('data-agent-list-toggle=') && miniAppSource.includes('غیرفعال‌کردن'), 'فهرست نمایندگان دکمهٔ مستقیم فعال/غیرفعال‌کردن با تأیید دارد');
+const tinyFontSizes=[...(miniAppSource.matchAll(/font-size:\s*([0-9.]+)px/g))].map(m=>Number(m[1])).filter(n=>n<10);
+assert(tinyFontSizes.length===0, 'هیچ متن رابطی با اندازهٔ کمتر از ۱۰ پیکسل باقی نمانده است');
+assert(workerSource.includes("const VERSION = '1.8.64-ubuntu26.66';"), 'شمارهٔ نسخهٔ سرور 1.8.64-ubuntu26.66 در وضعیت اتصال نمایش داده می‌شود');
+assert(miniAppSource.includes('id="settingsEditorPanel"') && miniAppSource.includes('data-stab="look"') && miniAppSource.includes('function showSettingsGroup') && !miniAppSource.includes('settingCommission') && !miniAppSource.includes('settingMinWithdraw'), 'تنظیمات مینی‌اپ همچنان گروه‌بندی شده و کارت‌های «درصد کمیسیون» و «حداقل برداشت» حذف‌اند');
+const hueOfRgbWinter = (r, g, b) => {
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return 0;let h;
+  if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+  h*=60;return h<0?h+360:h;
 };
-const offRed = [];
-for (const hex of (miniAppSource.match(/#[0-9a-fA-F]{6}\b/g) || [])) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  if (Math.max(r, g, b) - Math.min(r, g, b) < 14) continue;
-  const h = hueOfRgb2(r, g, b);
-  if (!(h >= 330 || h <= 15)) offRed.push(hex);
+const offWinter=[];
+for(const hex of (miniAppSource.match(/#[0-9a-fA-F]{6}\b/g)||[])){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  if(Math.max(r,g,b)-Math.min(r,g,b)<14)continue;
+  const h=hueOfRgbWinter(r,g,b);if(!(h>=185&&h<=235))offWinter.push(hex);
 }
-assert(offRed.length === 0, 'همهٔ رنگ‌های رنگی مینی‌اپ در خانوادهٔ قرمزند و هیچ آبی/سبز/زرد/بنفشی نمانده است' + (offRed.length ? ' — خارج: ' + [...new Set(offRed)].slice(0, 6).join(', ') : ''));
-assert(miniAppSource.includes('--bg: #4a0911') && miniAppSource.includes('--bg-deep: #34060c') && miniAppSource.includes('<meta name="theme-color" content="#4a0911">') && miniAppSource.includes("tg.setHeaderColor('#4a0911')") && miniAppSource.includes("tg.setBackgroundColor('#4a0911')"),
-  'پس‌زمینه هم قرمز است: بدنه، رنگ نوار تلگرام، سربرگ تلگرام و پس‌زمینهٔ وب‌ویو همه #4a0911 شده‌اند و مشکی جایی نمانده است');
-assert(!/--bg:\s*#0[0-9a-f]{5}/.test(miniAppSource) && miniAppSource.includes('.panel, .stat-card, .table-wrap, .hero, .managed-item, .domain-row,'),
-  'هیچ توکن پس‌زمینهٔ مشکی نمانده و همهٔ سطوح اصلی (پنل، کارت، جدول، هیرو، ردیف مدیریتی) در لایهٔ قرمز براق بازرنگ شده‌اند');
-assert(!miniAppSource.includes('data-plan-archive') && !miniAppSource.includes('planArchive') && miniAppSource.includes('data-plan-edit="' + '${esc(p.id)}' + '"'),
-  'دکمهٔ «آرشیو» از ردیف پلن‌ها در پنل مدیر حذف شده است و فقط «ویرایش» و «فعال/غیرفعال» می‌مانند');
-
-assert(miniAppSource.includes('تم «قرمز پررنگ براق»') && !miniAppSource.includes('#3497ff') && !miniAppSource.includes('#6ee0ff') && !miniAppSource.includes('#04152e') && miniAppSource.includes('linear-gradient(180deg, #ff5d67 0%, #f81f35 26%, #cf0f24 62%, #8f0616 100%)') && miniAppSource.includes('.status.paid, .status.good, .order-state.good {'), 'کل مینی‌اپ قرمز پررنگ براق است (بدنه هم قرمز، نه مشکی)، دکمهٔ اصلی براق چهارلایه است و وضعیت «پرداخت‌شده» در همان خانواده با روشنایی جدا می‌شود');
+assert(offWinter.length===0,'رنگ‌های کروماتیک رابط در طیف آبی زمستانی هستند'+(offWinter.length?' — خارج: '+[...new Set(offWinter)].slice(0,6).join(', '):''));
+assert(miniAppSource.includes('<meta name="theme-color" content="#092f4a">') && miniAppSource.includes("tg.setHeaderColor('#092f4a')") && miniAppSource.includes("tg.setBackgroundColor('#092f4a')"), 'رنگ مرورگر و سربرگ/پس‌زمینهٔ Telegram WebApp با تم آبی هماهنگ‌اند');
+assert(miniAppSource.includes('.panel, .stat-card, .table-wrap, .hero, .managed-item, .domain-row,') && miniAppSource.includes('--bg: #092f4a'), 'سطوح اصلی پنل‌ها در تم زمستانی آبی یکپارچه‌اند');
+assert(!miniAppSource.includes('data-plan-archive') && !miniAppSource.includes('planArchive') && miniAppSource.includes('data-plan-edit="' + '${esc(p.id)}' + '"'), 'در فهرست پلن مدیر فقط «ویرایش» و «فعال/غیرفعال» باقی می‌مانند');
 assert(src.includes('play.google.com/store/apps/details?id=app.hiddify.com') && src.includes('apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532') && src.includes('github.com/hiddify/hiddify-app/releases') && !src.includes('apps.microsoft.com/detail/9pdfnl3qv2s5'), 'فهرست دانلود اپ‌ها در چت و مینی‌اپ یکسان است و لینک مردهٔ استور مایکروسافت (حذف‌شده از استور) کنار گذاشته شده');
 // لینک دانلود در چت باید <a href> باشد؛ متن داخل <code> در تلگرام فقط کپی می‌شود و باز نمی‌شود.
 const appsTextSource = src.slice(src.indexOf('const APP_DOWNLOAD_LINKS'), src.indexOf('function supportText'));
@@ -1451,7 +1446,7 @@ assert(miniAppSource.includes('@media (max-width: 900px) and (min-width: 421px) 
 assert(miniAppSource.includes('#overviewPage, #overviewPage *, #storePage, #storePage * { white-space: nowrap; }') && miniAppSource.includes('clamp(16px, 1.05vw + 12.65px, 24px)') && miniAppSource.includes('repeat(auto-fit, minmax(min(100%, 170px), 1fr))') && miniAppSource.includes('.table-wrap { overscroll-behavior-x: contain;'), 'نمای کلی مدیر و مشتری یک لایهٔ تک‌خطی سیال دارد: nowrap سراسری، مقیاس clamp و گرید auto-fit');
 assert(miniAppSource.includes('.table-wrap tbody td { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; padding:2px 0; border:0; white-space:nowrap;') && miniAppSource.includes('.table-wrap .cell { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }') && miniAppSource.includes('cell-main') && miniAppSource.includes('cell-sub'), 'کارت‌های جدول در موبایل هر ردیف را «برچسب … مقدار» در یک خط نگه می‌دارند و مقدار بلند با «…» کوتاه می‌شود');
 assert(!miniAppSource.includes('.stat-value { overflow-wrap:anywhere') && !miniAppSource.includes('white-space:normal; overflow-wrap:anywhere') && !miniAppSource.includes("white-space:normal; }\n      .admin-actions"), 'هیچ قاعده‌ای دیگر مقدار KPI/دکمه‌ها/وضعیت را به شکستن خط وادار نمی‌کند');
-assert(miniAppSource.includes('customer-tabs') && miniAppSource.includes('overflow-wrap:anywhere') && miniAppSource.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && miniAppSource.includes('.referral-stats-grid'), 'CSS برای چهار تب مشتری، متن چندخطی و چیدمان موبایل بررسی شده است');
+assert(miniAppSource.includes('customer-tabs') && miniAppSource.includes('overflow-wrap:anywhere') && miniAppSource.includes('grid-template-columns:repeat(6,minmax(0,1fr))') && miniAppSource.includes('.referral-stats-grid'), 'CSS برای چهار تب مشتری، متن چندخطی و چیدمان موبایل بررسی شده است');
 assert(!miniAppSource.includes('<div class="store-hero">') && !miniAppSource.includes('اتصال امن Telegram') && !miniAppSource.includes('حساب مشتری · دادهٔ زنده') && miniAppSource.includes('/assets/tiznetvpn-logo.png') && miniAppSource.includes('customer-brand'), 'بنر خوشامد و متن‌های اتصال/دادهٔ زنده از نمای مشتری حذف شده‌اند و لوگوی TiznetVPN حفظ شده است');
 assert(!miniAppSource.includes('plan-summary') && !miniAppSource.includes('بدون هزینه') && !miniAppSource.includes('اتصال آسان با Hiddify و دسترسی به وضعیت اشتراک'), 'جملهٔ «اتصال آسان با Hiddify…» و چیپ «بدون هزینهٔ پنهان» از کارت پلن حذف شده‌اند');
 assert(!/\.cv-plan \{[^}]*min-height/.test(miniAppSource) && !/\.cv-plan \{[^}]*height:/.test(miniAppSource) && !miniAppSource.includes('min-height:370px') && !miniAppSource.includes('min-height:248px') && miniAppSource.includes('.cv-plan { display:grid; gap:8px; padding:12px; align-content:start; }'), 'کارت پلن هیچ ارتفاع یا حداقل ارتفاع ثابتی ندارد و با فاصله‌های فشرده رندر می‌شود');
@@ -1977,8 +1972,9 @@ if (chatScreen.includes('لوکیشن')) {
   await sendText(CHATU, String(chatPanelIdx));
   chatScreen = String(lastMsgTo(CHATU).params.text || '');
 }
-assert(chatScreen.includes('پلن را انتخاب کنید') && chatScreen.includes(purchasable.title),
-  'چت: فهرست پلن‌های همان لوکیشن با شماره و قیمت نمایش داده می‌شود');
+assert(chatScreen.includes('پلن را انتخاب کنید') && chatScreen.includes(purchasable.title)
+  && !chatScreen.includes(String(purchasable.gb)) && !chatScreen.includes(String(purchasable.days) + ' روز'),
+  'چت: فهرست انتخاب پلن فقط نام و قیمت را نشان می‌دهد، نه حجم و مدت');
 await sendText(CHATU, String(chatPlanIdx));
 assert(String(lastMsgTo(CHATU).params.text || '').includes('کد تخفیف'),
   'چت: بعد از انتخاب پلن، گرفتن کد تخفیف پیش از پرداخت پرسیده می‌شود');
@@ -2116,8 +2112,9 @@ const wizPlanData = lookupButtons(wizPlanMsg).map((b) => String(b.callback_data 
 assert(String(wizPlanMsg.params.text || '').includes('پلن را انتخاب کنید') && wizPlanMsg.method === 'editMessageText'
   && wizPlanData.includes('wz:pl:' + String(purchasable.plan_id)) && wizPlanData.includes('wz:b') && wizPlanData.includes('wz:x'),
   'چت: با زدن لوکیشن، پلن‌ها همان‌جا با دکمهٔ شیشه‌ای و راه بازگشت نشان داده می‌شوند (بدون پیام تازه)');
-assert(lookupButtons(wizPlanMsg).some((b) => String(b.text || '').includes(purchasable.title)),
-  'چت: هر دکمهٔ پلن نام و مشخصات همان پلن را نشان می‌دهد');
+const wizPlanButtons = lookupButtons(wizPlanMsg);
+assert(wizPlanButtons.some((b) => String(b.text || '') === purchasable.title + ' · ' + fmtTomanForTest(purchasable.price)),
+  'چت: دکمهٔ انتخاب پلن فقط نام پلن و قیمتش را نشان می‌دهد، بدون حجم یا مدت');
 
 await press(WIZU, 'wz:pl:' + String(purchasable.plan_id));
 const wizDiscMsg = lastUiMsg(WIZU);
@@ -3011,7 +3008,6 @@ await sendText(U12, '🏠 منوی اصلی');
 const homeTapMsg = TG.slice(homeTapAt).filter((x) => x.method === 'sendMessage' && String(x.params.chat_id) === String(U12)
   && x.params.reply_markup && x.params.reply_markup.keyboard).at(-1);
 const homeTapKb = (homeTapMsg && homeTapMsg.params.reply_markup.keyboard || []).flat().map(b => b.text);
-console.error('DBGT', JSON.stringify(String(homeTapMsg && homeTapMsg.params.text).slice(0,60)));
 assert(homeTapMsg && String(homeTapMsg.params.text || '').includes('تیزنت VPN | TiznetVPN')
   && homeTapKb[0] === '📱 ورود به اپ' && homeTapKb.at(-1) === '🏠 منوی اصلی'
   && homeTapKb.includes('🛍 اشتراک بخرم'),
