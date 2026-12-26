@@ -1332,7 +1332,7 @@
     .customer-tabs { display:none; }
     .customer-mode .customer-tabs {
       position:fixed; left:0; right:0; bottom:0; z-index:60;
-      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px;
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px;
       margin:0; border:0; border-top:1px solid rgba(86, 176, 240, .16); border-radius:0;
       padding-top:6px;
       padding-bottom:6px;
@@ -1357,6 +1357,8 @@
     .customer-mode .customer-tabs [role="tab"][aria-selected="true"]::after { content:""; position:absolute; top:1px; width:20px; height:2px;
       border-radius:99px; background:linear-gradient(90deg,#56b0f0,#47a9ef); box-shadow:0 0 10px rgba(86, 176, 240, .8); }
     .customer-mode .customer-tabs [role="tab"]:focus-visible { outline:2px solid #56b0f0; outline-offset:2px; }
+    .customer-mode .customer-tabs [data-customer-tab="home"]::before { -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z'/></svg>"); mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z'/></svg>"); }
+    .customer-mode .customer-tabs [data-customer-tab="services"]::before { -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v20M4 7l16 10M20 7 4 17M8 3l4 3 4-3M8 21l4-3 4 3'/></svg>"); mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v20M4 7l16 10M20 7 4 17M8 3l4 3 4-3M8 21l4-3 4 3'/></svg>"); }
     .customer-mode .customer-tabs [data-customer-tab="buy"]::before { -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9.5h16l-1.3-5H5.3L4 9.5ZM5 9.5v9A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-9'/></svg>"); mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9.5h16l-1.3-5H5.3L4 9.5ZM5 9.5v9A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-9'/></svg>"); }
     .customer-mode .customer-tabs [data-customer-tab="orders"]::before { -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7 3.5h8l4 4V20H5V5a1.5 1.5 0 0 1 2-1.5ZM14 4v4h4M8 12h8M8 16h8'/></svg>"); mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7 3.5h8l4 4V20H5V5a1.5 1.5 0 0 1 2-1.5ZM14 4v4h4M8 12h8M8 16h8'/></svg>"); }
     .customer-mode .customer-tabs [data-customer-tab="history"]::before { -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8'/><path d='M12 8v4l3 2'/></svg>"); mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8'/><path d='M12 8v4l3 2'/></svg>"); }
@@ -3627,7 +3629,7 @@
 
 
     <section class="page hidden" id="storePage">
-      <section class="customer-tab-panel" id="customerTabBuy" role="tabpanel" aria-labelledby="customerTabButtonBuy">
+      <section class="customer-tab-panel" id="customerTabHome" role="tabpanel" aria-labelledby="customerTabButtonHome">
         <div class="cv-shell">
 
           <section class="cv-card cv-hero" aria-label="خوش‌آمدگویی">
@@ -3663,13 +3665,6 @@
             <button class="cv-quick-tile" type="button" data-customer-quick="support"><span class="cv-quick-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></span><strong>پشتیبانی</strong></button>
           </div>
 
-          <div class="cv-sec-title" id="storePlans">
-            <h2>پلن مناسب خودت را انتخاب کن</h2>
-            <p id="customerPlansCaption">قیمت نهایی به تومان</p>
-          </div>
-          <div class="cv-plans" id="customerPlansGrid"><article class="cv-card cv-plan"><div class="cv-plan-top"><h3>در حال بارگذاری</h3></div><p class="cv-empty">برای مشاهدهٔ پلن‌ها، مینی‌اپ را از داخل تلگرام باز کنید.</p></article></div>
-
-
           <article class="cv-card cv-phone" id="customerPhoneCard" hidden>
             <div class="cv-phone-head">
               <h3>شمارهٔ موبایل</h3>
@@ -3684,9 +3679,20 @@
             <div class="mini-note" id="customerPhoneStatus" role="status" aria-live="polite"></div>
           </article>
 
-          <div class="cv-pending-list" id="customerPendingOrders"></div>
+        </div>
+      </section>
+      <section class="customer-tab-panel" id="customerTabBuy" role="tabpanel" aria-labelledby="customerTabButtonBuy" hidden>
+        <div class="cv-shell">          <div class="cv-sec-title" id="storePlans">
+            <h2>پلن مناسب خودت را انتخاب کن</h2>
+            <p id="customerPlansCaption">قیمت نهایی به تومان</p>
+          </div>
+          <div class="cv-plans" id="customerPlansGrid"><article class="cv-card cv-plan"><div class="cv-plan-top"><h3>در حال بارگذاری</h3></div><p class="cv-empty">برای مشاهدهٔ پلن‌ها، مینی‌اپ را از داخل تلگرام باز کنید.</p></article></div>
 
-          <article class="cv-card cv-free" id="customerFreeCard" aria-labelledby="customerFreeTitle">
+
+          <div class="cv-notice" id="customerNotice">🔒 پرداخت بانکی با مبلغ تومان و معادل ریالی روشن انجام می‌شود؛ رسید دستی برای تأیید ادمین همین‌جا ثبت می‌شود.</div>        </div>
+      </section>
+      <section class="customer-tab-panel" id="customerTabServices" role="tabpanel" aria-labelledby="customerTabButtonServices" hidden>
+        <div class="cv-shell">          <article class="cv-card cv-free" id="customerFreeCard" aria-labelledby="customerFreeTitle">
             <div class="cv-card-head">
               <div><h3 id="customerFreeTitle">اشتراک رایگان</h3><p id="customerFreeDescription">در صورت فعال‌بودن، یک اشتراک رایگان از سرور انتخاب‌شده دریافت کنید.</p></div>
               <span class="status pending" id="customerFreeBadge">در حال بررسی</span>
@@ -3713,12 +3719,11 @@
             <div class="cv-sub-list" id="customerSubsList"><div class="cv-empty">برای نمایش اشتراک‌ها، مینی‌اپ را از داخل ربات باز کنید.</div></div>
           </article>
 
-          <div class="cv-notice" id="customerNotice">🔒 پرداخت بانکی با مبلغ تومان و معادل ریالی روشن انجام می‌شود؛ رسید دستی برای تأیید ادمین همین‌جا ثبت می‌شود.</div>
         </div>
       </section>
-
       <section class="customer-tab-panel" id="customerTabOrders" role="tabpanel" aria-labelledby="customerTabButtonOrders" hidden>
         <div class="cv-shell">
+          <div class="cv-pending-list" id="customerPendingOrders"></div>
           <article class="panel customer-history-panel">
             <div class="panel-head"><div><h3>سابقه و پیگیری سفارش‌ها</h3></div><span class="status pending">۵۰ مورد اخیر</span></div>
             <div class="table-wrap customer-history-table"><table><thead><tr><th>شناسه</th><th>نوع</th><th>پلن / سرور</th><th>مبلغ</th><th>روش</th><th>تاریخ</th><th>وضعیت</th><th>پیگیری</th></tr></thead><tbody id="customerOrdersBody"><tr><td colspan="8" style="text-align:center;color:#7cc0f0;padding:24px">برای نمایش سابقه، مینی‌اپ را از داخل تلگرام باز کنید.</td></tr></tbody></table></div>
@@ -3726,6 +3731,7 @@
           </article>
         </div>
       </section>
+
 
       <section class="customer-tab-panel" id="customerTabHistory" role="tabpanel" aria-labelledby="customerTabButtonHistory" hidden>
         <div class="cv-shell">
@@ -3766,10 +3772,12 @@
     </section>
 
       <div class="customer-tabs" role="tablist" aria-label="بخش‌های حساب مشتری">
-        <button id="customerTabButtonBuy" type="button" role="tab" aria-selected="true" aria-controls="customerTabBuy" data-customer-tab="buy">خرید</button>
-        <button id="customerTabButtonOrders" type="button" role="tab" aria-selected="false" aria-controls="customerTabOrders" data-customer-tab="orders" tabindex="-1">سفارشات</button>
-        <button id="customerTabButtonHistory" type="button" role="tab" aria-selected="false" aria-controls="customerTabHistory" data-customer-tab="history" tabindex="-1">تاریخچه</button>
-        <button id="customerTabButtonReferrals" type="button" role="tab" aria-selected="false" aria-controls="customerTabReferrals" data-customer-tab="referrals" tabindex="-1">عضوگیری</button>
+        <button id="customerTabButtonHome" type="button" role="tab" aria-selected="true" aria-controls="customerTabHome" data-customer-tab="home">خانه</button>
+        <button id="customerTabButtonBuy" type="button" role="tab" aria-selected="false" aria-controls="customerTabBuy" data-customer-tab="buy" tabindex="-1">خرید</button>
+        <button id="customerTabButtonServices" type="button" role="tab" aria-selected="false" aria-controls="customerTabServices" data-customer-tab="services" tabindex="-1">سرویس</button>
+        <button id="customerTabButtonOrders" type="button" role="tab" aria-selected="false" aria-controls="customerTabOrders" data-customer-tab="orders" tabindex="-1">سفارش</button>
+        <button id="customerTabButtonHistory" type="button" role="tab" aria-selected="false" aria-controls="customerTabHistory" data-customer-tab="history" tabindex="-1">تراکنش</button>
+        <button id="customerTabButtonReferrals" type="button" role="tab" aria-selected="false" aria-controls="customerTabReferrals" data-customer-tab="referrals" tabindex="-1">دعوت</button>
       </div>
     <div class="mobile-nav" id="mobileNav">
       <button class="active" data-page="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="11" width="7" height="10" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg><span>نمای کلی</span></button>
@@ -3834,7 +3842,7 @@
     let agentRole = false;
     let isCustomer = false;
     let currentPage = 'overview';
-    let customerTab = 'buy';
+    let customerTab = 'home';
     let currentPeriod = 30;
     let profile = null;
     let liveSummary = null;
@@ -4086,7 +4094,7 @@
       window.scrollTo({top:0,behavior:'smooth'});
     }
     function setCustomerTab(tab) {
-      const allowed=['buy','orders','history','referrals'];
+      const allowed=['home','buy','services','orders','history','referrals'];
       if(!allowed.includes(tab))return;
       const changed=customerTab!==tab;
       customerTab=tab;
@@ -4106,7 +4114,7 @@
       const toggle=document.getElementById('roleToggle');
       if(toggle){toggle.style.display=(liveMode&&!adminRole)?'none':'';if(!liveMode)toggle.textContent=isCustomer?'نمای مدیریت':'نمای مشتری';else if(adminRole)toggle.textContent=isCustomer?'نمای مدیریت':'نمای مشتری';}
       updateAccountTrigger((isCustomer&&customerData&&customerData.customer)||profile);
-      if(isCustomer){setCustomerTab('buy');setPageVisible('store');if(liveMode)loadCustomer().catch(()=>toast('اطلاعات فروشگاه بارگذاری نشد؛ دوباره تلاش کنید.'));}
+      if(isCustomer){setCustomerTab('home');setPageVisible('store');if(liveMode)loadCustomer().catch(()=>toast('اطلاعات فروشگاه بارگذاری نشد؛ دوباره تلاش کنید.'));}
       else {setPageVisible(currentPage==='store'?'overview':currentPage);if(liveMode&&adminRole)loadAdminSummary(currentPeriod).catch(()=>toast('گزارش داشبورد بارگذاری نشد.'));}
     }
     async function api(path,options) {
@@ -6376,8 +6384,8 @@
     }
     function handleCustomerQuick(kind) {
       if(kind==='support'){openCustomerSupport();return;}
-      if(kind==='wallet'){setCustomerTab('buy');document.getElementById('customerWalletCard')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
-      setCustomerTab('buy');
+      if(kind==='wallet'){setCustomerTab('home');document.getElementById('customerWalletCard')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+      setCustomerTab(kind==='mysubs'?'services':'buy');
       const target=document.getElementById(kind==='mysubs'?'customerSubsList':'storePlans');
       if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
     }
