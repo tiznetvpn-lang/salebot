@@ -3716,7 +3716,16 @@ assert(
   && androidBootKt.includes('GuardService.start'),
   'سرویس پس‌زمینه پایدار است و بعد از بوت دوباره بالا می‌آید');
 const androidVersionCode = Number((androidGradleProps.match(/tiznet\.versionCode=(\d+)/) || [])[1] || 0);
-assert(androidVersionCode >= 3, 'versionCode اپ اندروید با هر انتشار یکی زیاد می‌شود (فعلی: ' + androidVersionCode + ')');
+assert(androidVersionCode >= 4, 'versionCode اپ اندروید با هر انتشار یکی زیاد می‌شود (فعلی: ' + androidVersionCode + ')');
+const androidPalette = fs.readFileSync(path.join(androidAppRoot, 'res', 'values', 'colors.xml'), 'utf8');
+const androidOrdersLayout = readAndroid(path.join('java', 'site', 'tiznet', 'app', 'MainActivity.kt'));
+const androidMainLayout = readAndroid(path.join('res', 'layout', 'activity_main.xml'));
+assert(androidPalette.includes('#0A2A41') && androidPalette.includes('#0F4266') && androidPalette.includes('#F7FAFC')
+  && !androidPalette.includes('#4A0911') && androidMainLayout.includes('@color/tz_nav_item'),
+  'تم اندروید با پالت آبی‌وسفید مینی‌اپ و کنتراست واضح ناوبری هم‌خوان است');
+assert(androidOrdersLayout.includes('android.widget.HorizontalScrollView(this)') && androidOrdersLayout.includes('minHeight = Ui.dp(context, 48)')
+  && androidOrdersLayout.includes('R.color.tz_on_primary'),
+  'فیلترهای سفارش در موبایل قابل پیمایش‌اند و چیپ فعال با متن پرکنتراست و ناحیهٔ لمس مناسب نمایش داده می‌شود');
 const androidBankSmsKt = readAndroid(path.join('java', 'site', 'tiznet', 'app', 'BankSms.kt'));
 const androidBankSmsTest = fs.readFileSync(path.join(androidRoot, 'app', 'src', 'test', 'java', 'site', 'tiznet', 'app', 'BankSmsTest.kt'), 'utf8');
 const androidWorkflow = fs.readFileSync(path.join(here, '..', '.github', 'workflows', 'android.yml'), 'utf8');

@@ -399,16 +399,25 @@ class MainActivity : AppCompatActivity() {
     private fun renderOrders(data: JSONObject) {
         ordersContainer.removeAllViews()
 
-        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
         listOf("همه" to "all", "در انتظار" to "pending", "تکمیل‌شده" to "approved", "ردشده" to "rejected")
             .forEach { (label, value) ->
+                val selected = ordersFilter == value
                 val chip = outlinedButton().apply {
                     text = label
                     isAllCaps = false
-                    textSize = 12f
-                    if (ordersFilter == value) {
-                        setBackgroundColor(ContextCompat.getColor(context, R.color.tz_primary_dark))
-                    }
+                    textSize = 13f
+                    minHeight = Ui.dp(context, 48)
+                    setPadding(Ui.dp(context, 14), 0, Ui.dp(context, 14), 0)
+                    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context,
+                        if (selected) R.color.tz_primary else R.color.tz_surface_2))
+                    strokeColor = ColorStateList.valueOf(ContextCompat.getColor(context,
+                        if (selected) R.color.tz_primary else R.color.tz_stroke))
+                    setTextColor(ContextCompat.getColor(context,
+                        if (selected) R.color.tz_on_primary else R.color.tz_text))
                     setOnClickListener {
                         if (ordersFilter != value) {
                             ordersFilter = value
@@ -418,11 +427,16 @@ class MainActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply { marginEnd = Ui.dp(context, 6) }
+                    ).apply { marginEnd = Ui.dp(context, 8) }
                 }
                 tabs.addView(chip)
             }
-        ordersContainer.addView(tabs)
+        val tabScroller = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(tabs)
+        }
+        ordersContainer.addView(tabScroller)
         ordersContainer.addView(Ui.gap(this, 12))
 
         val rows = data.optJSONArray("items") ?: data.optJSONArray("orders") ?: JSONArray()

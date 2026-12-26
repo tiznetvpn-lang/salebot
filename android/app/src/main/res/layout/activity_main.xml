@@ -135,8 +135,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/tz_surface"
-        app:itemIconTint="@color/tz_primary"
-        app:itemTextColor="@color/tz_primary"
+        app:itemIconTint="@color/tz_nav_item"
+        app:itemTextColor="@color/tz_nav_item"
+        app:itemActiveIndicatorColor="@color/tz_surface_2"
+        app:itemRippleColor="@color/tz_surface_3"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav" />
 </LinearLayout>

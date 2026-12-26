@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- همان پالت مینی‌اپ: قرمز پررنگ براق روی زمینهٔ قرمز تیره -->
-    <color name="tz_bg">#4A0911</color>
-    <color name="tz_surface">#5A0C16</color>
-    <color name="tz_surface_2">#6E101C</color>
-    <color name="tz_stroke">#8E1626</color>
-    <color name="tz_primary">#FF2D3F</color>
-    <color name="tz_primary_dark">#C20D21</color>
-    <color name="tz_text">#FFF5F6</color>
-    <color name="tz_muted">#F0C9CE</color>
-    <color name="tz_ok">#FF9AA6</color>
-    <color name="tz_warn">#FFC2A8</color>
+    <!-- هم‌راستا با تم زمستانی آبی‌وسفید مینی‌اپ -->
+    <color name="tz_bg">#0A2A41</color>
+    <color name="tz_surface">#0F4266</color>
+    <color name="tz_surface_2">#13507C</color>
+    <color name="tz_surface_3">#07416B</color>
+    <color name="tz_stroke">#28648C</color>
+    <color name="tz_primary">#148EE6</color>
+    <color name="tz_primary_dark">#0C5F9B</color>
+    <color name="tz_on_primary">#06243A</color>
+    <color name="tz_text">#F7FAFC</color>
+    <color name="tz_muted">#A9D7F5</color>
+    <color name="tz_ok">#72D8A3</color>
+    <color name="tz_warn">#FFD08A</color>
+    <color name="tz_nav_selected">#F7FAFC</color>
+    <color name="tz_nav_unselected">#8FC9EF</color>
 </resources>
