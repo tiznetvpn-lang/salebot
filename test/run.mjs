@@ -303,6 +303,7 @@ assert(!miniAppSource.includes('#87182f') && !miniAppSource.includes('#ff343d') 
 const servicesTabMarkup = miniAppSource.slice(miniAppSource.indexOf('id="customerTabServices"'), miniAppSource.indexOf('id="customerTabOrders"'));
 assert(servicesTabMarkup.indexOf('class="cv-card cv-subs"') < servicesTabMarkup.indexOf('id="customerFreeCard"') && servicesTabMarkup.indexOf('id="customerFreeCard"') < servicesTabMarkup.indexOf('id="customerFreeHistoryCard"'), 'تب سرویس‌ها اشتراک‌های فعال را قبل از دریافت اشتراک رایگان و سوابق رایگان نشان می‌دهد');
 assert(miniAppSource.includes('.cv-phone[hidden] { display:none !important; }') && miniAppSource.includes('--fs-3xs: clamp(10px,'), 'ویژگی hidden کارت تلفن با display:grid خنثی نمی‌شود و متن‌های ریز حداقل ۱۰ پیکسل می‌مانند');
+assert(miniAppSource.includes('.cv-phone-number { display:inline-block; direction:ltr; unicode-bidi:isolate;') && miniAppSource.includes("phone.textContent=myPhone") && miniAppSource.includes('direction: ltr; text-align: left; unicode-bidi: plaintext;'), 'شمارهٔ ثبت‌شده در خانه و فیلد ویرایش، مستقل از متن فارسی از چپ به راست نمایش داده می‌شود');
 assert(miniAppSource.includes('body::after { content:""; position:fixed') && miniAppSource.includes('آدم‌برفی و بلورهای برف') && miniAppSource.includes('تم زمستانی آبی و سفید') && !miniAppSource.includes('همه قرمزِ براق'), 'نقش برف، تصویر زمستانی پلن و توضیحات تم با طراحی آبی‌وسفید هم‌راستا هستند');
 assert(!miniAppSource.includes('id="customerRefresh"') && !miniAppSource.includes('data-customer-refresh'), 'هیچ دکمهٔ تازه‌سازی مشتری یا کنترل ظاهری بی‌کارکردی به رابط برنگشته است');
 assert(miniAppSource.includes('position:fixed; left:0; right:0; bottom:0; z-index:60') && miniAppSource.includes('padding-bottom:calc(6px + var(--safe-bottom))'), 'نوار شش‌تب مشتری پایین صفحه ثابت و با ناحیهٔ امن دستگاه فاصله‌گذاری شده است');
@@ -316,6 +317,7 @@ assert(miniAppSource.includes('.table-wrap tbody tr { display:grid') && miniAppS
 assert(miniAppSource.includes('showAdminActionStatus') && miniAppSource.includes('Worker نتوانست عملیات سفارش را تکمیل کند') && miniAppSource.includes('پرداخت دوباره را توصیه نکنید'), 'خطای تأیید با جزئیات Worker در صفحه نمایش داده می‌شود و وضعیت نامعلوم به تلاش کورکورانه تبدیل نمی‌شود');
 assert(miniAppSource.includes('approve_manual') && miniAppSource.includes('manualPaymentReceivedConfirm') && miniAppSource.includes('manual_approval_available') && miniAppSource.includes('واریز را مستقل از تصویر رسید'), 'تأیید دستی سفارش از رابط ادمین با تأیید دریافت واقعی وجه و محدودیت Worker انجام می‌شود');
 assert(miniAppSource.includes('subscriptionQrMarkup') && miniAppSource.includes('/api/miniapp/subscriptions/') && miniAppSource.includes('data-copy-text=') && miniAppSource.includes('subscription-qr-frame') && miniAppSource.includes('cv-quick-tile'), 'رابط فروش شامل کارت‌های مدرن آبی و نمای نتیجهٔ QR/کپی لینک است؛ QR از Worker امن واکشی می‌شود');
+assert(miniAppSource.includes('class="cv-plan-bottom"') && miniAppSource.includes('.cv-plan-bottom { display:flex') && miniAppSource.includes('grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))'), 'کارت پلن، مشخصات و قیمت/خرید را در یک ردیف فشرده و با عرض امن موبایل می‌چیند');
 const qrLicense = fs.readFileSync(path.join(here, '..', 'src', 'vendor', 'QRCODE-MIT.txt'), 'utf8');
 assert(src.includes('subscriptionQrPng') && qrLicense.includes('MIT License') && src.includes('QR Code Generator for JavaScript') && !fs.existsSync(path.join(here, '..', 'src', 'vendor', 'qrcode-generator.js')), 'کتابخانهٔ QR فقط یک نسخه (جاسازی‌شده در Worker) با مجوز MIT دارد');
 const testQrUrl = 'https://subscription.example.test/abcdefghijklmnop';
@@ -1443,13 +1445,14 @@ assert(!src.includes('👥 یک عضو جدید با لینک اختصاصی ش�
 assert(appsTextSource.includes('<a href="') && !/<code>https:\/\//.test(appsTextSource) && appsTextSource.includes('play.google.com') && appsTextSource.includes('apps.apple.com') && appsTextSource.includes('releases/download/v4.1.1/Hiddify-Windows-Setup-x64.exe'), 'متن «دانلود اپ‌ها» در چت لینک‌های قابل بازشدن دارد (نه متن قابل کپی) و ویندوز به نصب‌کنندهٔ رسمی گیت‌هاب می‌رود');
 assert(miniAppSource.includes('@media (prefers-reduced-motion: reduce)') && miniAppSource.includes('@keyframes riseIn') && miniAppSource.includes('.stat-card:hover, .stat-card:focus-visible {'), 'حرکت‌ها افزوده شده‌اند و با تنظیم «کاهش حرکت» سیستم خاموش می‌شوند');
 assert(miniAppSource.includes('@media (max-width: 900px) and (min-width: 421px) {\n      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }'), 'کارت‌های KPI در تبلت و گوشی دو‌به‌دو می‌نشینند تا شلوغ نشوند');
-assert(miniAppSource.includes('#overviewPage, #overviewPage *, #storePage, #storePage * { white-space: nowrap; }') && miniAppSource.includes('clamp(16px, 1.05vw + 12.65px, 24px)') && miniAppSource.includes('repeat(auto-fit, minmax(min(100%, 170px), 1fr))') && miniAppSource.includes('.table-wrap { overscroll-behavior-x: contain;'), 'نمای کلی مدیر و مشتری یک لایهٔ تک‌خطی سیال دارد: nowrap سراسری، مقیاس clamp و گرید auto-fit');
-assert(miniAppSource.includes('.table-wrap tbody td { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; padding:2px 0; border:0; white-space:nowrap;') && miniAppSource.includes('.table-wrap .cell { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }') && miniAppSource.includes('cell-main') && miniAppSource.includes('cell-sub'), 'کارت‌های جدول در موبایل هر ردیف را «برچسب … مقدار» در یک خط نگه می‌دارند و مقدار بلند با «…» کوتاه می‌شود');
-assert(!miniAppSource.includes('.stat-value { overflow-wrap:anywhere') && !miniAppSource.includes('white-space:normal; overflow-wrap:anywhere') && !miniAppSource.includes("white-space:normal; }\n      .admin-actions"), 'هیچ قاعده‌ای دیگر مقدار KPI/دکمه‌ها/وضعیت را به شکستن خط وادار نمی‌کند');
+assert(!miniAppSource.includes('#overviewPage, #overviewPage *, #storePage, #storePage * { white-space: nowrap; }') && miniAppSource.includes('clamp(16px, 1.05vw + 12.65px, 24px)') && miniAppSource.includes('repeat(auto-fit, minmax(min(100%, 170px), 1fr))') && miniAppSource.includes('.table-wrap { overscroll-behavior-x: contain;'), 'پنل‌های مشتری و مدیر nowrap سراسری ندارند و اندازهٔ فونت/گرید واکنش‌گراست');
+assert(miniAppSource.includes('.table-wrap tbody td { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; padding:2px 0; border:0; white-space:nowrap;') && miniAppSource.includes('.table-wrap .cell { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }') && miniAppSource.includes('cell-main') && miniAppSource.includes('cell-sub') && miniAppSource.includes('.table-wrap tbody td { white-space:normal !important; overflow:visible; overflow-wrap:anywhere;'), 'کارت‌های جدول در موبایل برچسب/مقدار را حفظ و متن بلند را در عرض کارت می‌شکنند');
+assert(miniAppSource.includes('white-space:normal !important; overflow-wrap:anywhere;') && miniAppSource.includes('.table-wrap tbody td::before { flex:0 1 38%; min-width:0; white-space:normal;'), 'متن توضیحی و مقدارهای طولانی در کارت‌های کوچک می‌توانند خط بشکنند و از قاب بیرون نمی‌زنند');
+assert(miniAppSource.includes('#customerTabServices .cv-sub-head strong, #customerTabServices .cv-sub-head small') && miniAppSource.includes('#customerTabServices .cv-usage-label b') && miniAppSource.includes('#customerTabServices .cv-free-item-actions button'), 'عنوان اشتراک، متن مصرف، وضعیت و کارت‌های اشتراک رایگان در تب سرویس‌ها در عرض کم wrap می‌شوند');
 assert(miniAppSource.includes('customer-tabs') && miniAppSource.includes('overflow-wrap:anywhere') && miniAppSource.includes('grid-template-columns:repeat(6,minmax(0,1fr))') && miniAppSource.includes('.referral-stats-grid'), 'CSS برای چهار تب مشتری، متن چندخطی و چیدمان موبایل بررسی شده است');
 assert(!miniAppSource.includes('<div class="store-hero">') && !miniAppSource.includes('اتصال امن Telegram') && !miniAppSource.includes('حساب مشتری · دادهٔ زنده') && miniAppSource.includes('/assets/tiznetvpn-logo.png') && miniAppSource.includes('customer-brand'), 'بنر خوشامد و متن‌های اتصال/دادهٔ زنده از نمای مشتری حذف شده‌اند و لوگوی TiznetVPN حفظ شده است');
 assert(!miniAppSource.includes('plan-summary') && !miniAppSource.includes('بدون هزینه') && !miniAppSource.includes('اتصال آسان با Hiddify و دسترسی به وضعیت اشتراک'), 'جملهٔ «اتصال آسان با Hiddify…» و چیپ «بدون هزینهٔ پنهان» از کارت پلن حذف شده‌اند');
-assert(!/\.cv-plan \{[^}]*min-height/.test(miniAppSource) && !/\.cv-plan \{[^}]*height:/.test(miniAppSource) && !miniAppSource.includes('min-height:370px') && !miniAppSource.includes('min-height:248px') && miniAppSource.includes('.cv-plan { display:grid; gap:8px; padding:12px; align-content:start; }'), 'کارت پلن هیچ ارتفاع یا حداقل ارتفاع ثابتی ندارد و با فاصله‌های فشرده رندر می‌شود');
+assert(!/\.cv-plan \{[^}]*min-height/.test(miniAppSource) && !/\.cv-plan \{[^}]*height:/.test(miniAppSource) && !miniAppSource.includes('min-height:370px') && !miniAppSource.includes('min-height:248px') && miniAppSource.includes('.cv-plan { gap:6px; padding:9px 10px; }'), 'کارت پلن ارتفاع ثابت ندارد و با فاصله‌های فشرده رندر می‌شود');
 assert(miniAppSource.includes('.cv-quick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; min-width:0; }') && /\.cv-quick-tile \{[^}]*min-width:0/.test(miniAppSource) && !/\.cv-quick[^{]*\{[^}]*position:/.test(miniAppSource) && miniAppSource.includes('text-overflow:ellipsis; white-space:nowrap; }') && /\.cv-quick-tile strong \{[^}]*white-space:nowrap/.test(miniAppSource), 'میان‌برهای بالای صفحه در یک گرید چهارستونهٔ بدون عرض ثابت و با متن تک‌خطی قرار می‌گیرند؛ هیچ موقعیت absolute در این بلوک نیست');
 assert(miniAppSource.includes('@media (hover:hover) and (pointer:fine) {') && !/\.cv-quick-tile:hover/.test(miniAppSource.split('@media (hover:hover) and (pointer:fine) {')[0]), 'افکت‌های hover میان‌برها فقط برای دستگاه‌های ماوس‌دار فعال‌اند و روی لمس باقی نمی‌مانند');
 assert(!/\.customer-quick|\.customer-hero|\.customer-kpi|\.store-plan|\.plan-card|\.plan-spec|\.plan-buy|\.customer-sub-card|\.customer-transaction|\.pending-order-|\.customer-wallet/.test(miniAppSource), 'هیچ قانون CSS قدیمیِ نمای مشتری باقی نمانده است؛ طرح جدید یک لایهٔ مستقل با پیشوند cv- است');
@@ -2645,7 +2648,7 @@ const PHONE_USER = 773;
 await sendText(PHONE_USER, '/start');
 const phonePrompt = lastMsgTo(PHONE_USER);
 const phoneKb = phonePrompt && phonePrompt.params.reply_markup && phonePrompt.params.reply_markup.keyboard;
-assert(phonePrompt && String(phonePrompt.params.text || '').includes('ثبت شمارهٔ موبایل') && Array.isArray(phoneKb) && phoneKb[0][0].request_contact === true, 'با روشن‌بودن قفل شماره، دکمهٔ بومی «ارسال شماره من» فرستاده می‌شود');
+assert(phonePrompt && String(phonePrompt.params.text || '').includes('تأیید شمارهٔ موبایل') && Array.isArray(phoneKb) && phoneKb[0][0].request_contact === true, 'با روشن‌بودن قفل شماره، دکمهٔ بومی «ارسال شماره من» فرستاده می‌شود');
 
 // شمارهٔ شخص دیگر
 await upd({ message: { message_id: ++midSeq, chat: { id: PHONE_USER, type: 'private' }, from: { id: PHONE_USER, first_name: 'U' }, contact: { phone_number: '+989121110000', first_name: 'دیگری', user_id: 999 } } });
@@ -2664,6 +2667,12 @@ const ownMsg = lastMsgTo(PHONE_USER);
 const phoneRec = await kvJson('u:' + PHONE_USER);
 assert(ownMsg && String(ownMsg.params.text || '').includes('ثبت شد') && phoneRec && phoneRec.phone === '09121110001' && phoneRec.phone_source === 'contact', 'شمارهٔ خودِ کاربر ذخیره می‌شود و پیام تأیید می‌گیرد');
 
+const NON_IRAN_PHONE_USER = 781;
+await upd({ message: { message_id: ++midSeq, chat: { id: NON_IRAN_PHONE_USER, type: 'private' }, from: { id: NON_IRAN_PHONE_USER, first_name: 'U' }, contact: { phone_number: '+4915112345678', first_name: 'خودم', user_id: NON_IRAN_PHONE_USER } } });
+const nonIranMsg = lastMsgTo(NON_IRAN_PHONE_USER);
+const nonIranRec = await kvJson('u:' + NON_IRAN_PHONE_USER);
+assert(nonIranMsg && String(nonIranMsg.params.text || '').includes('فقط شمارهٔ موبایل ایران') && !(nonIranRec && nonIranRec.phone), 'شمارهٔ خارجی حتی از contact خود کاربر هم ثبت نمی‌شود');
+
 await sendText(PHONE_USER, '/start');
 const afterPhone = lastMsgTo(PHONE_USER);
 assert(afterPhone && !String(afterPhone.params.text || '').includes('ثبت شمارهٔ موبایل'), 'بعد از ثبت شماره، دیگر پیام قفل شماره فرستاده نمی‌شود');
@@ -2672,7 +2681,7 @@ assert(afterPhone && !String(afterPhone.params.text || '').includes('ثبت شم
 const TYPE_USER = 774;
 await sendText(TYPE_USER, '۰۹۱۲۲۲۲۰۰۰۰');
 const typedRec = await kvJson('u:' + TYPE_USER);
-assert(typedRec && typedRec.phone === '09122220000' && typedRec.phone_source === 'text', 'کاربر می‌تواند شماره را دستی هم تایپ کند');
+assert(!(typedRec && typedRec.phone) && String(lastMsgTo(TYPE_USER).params.text || '').includes('شمارهٔ تایپ‌شده پذیرفته نیست'), 'شمارهٔ تایپ‌شده در ربات ذخیره نمی‌شود و ارسال contact خود حساب خواسته می‌شود');
 
 // --- Mini App: دسترسی ---
 const gateInitLocked = await signedInitData(TYPE_USER + 10);
@@ -2681,8 +2690,9 @@ assert(bootOpen.status === 200 && bootOpen.json.access && bootOpen.json.access.p
 const blockedCustomer = await miniApi('/api/miniapp/customer', gateInitLocked);
 assert(blockedCustomer.status === 403 && blockedCustomer.json.error === 'phone_required', 'تا وقتی شماره ثبت نشده، دادهٔ مشتری به Mini App داده نمی‌شود');
 const badPhone = await miniApi('/api/miniapp/phone', gateInitLocked, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '123' }) });
-assert(badPhone.status === 400 && badPhone.json.error === 'invalid_phone', 'شمارهٔ نامعتبر از Mini App رد می‌شود');
-const goodPhone = await miniApi('/api/miniapp/phone', gateInitLocked, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '۰۹۳۳۳۳۳۰۰۰۰' }) });
+assert(badPhone.status === 400 && badPhone.json.error === 'signed_contact_required', 'API شمارهٔ خام/تایپ‌شده را نمی‌پذیرد و فقط contact امضاشدهٔ تلگرام مجاز است');
+const goodPhoneContact = await signedContactRaw('۰۹۳۳۳۳۳۰۰۰۰', TYPE_USER + 10);
+const goodPhone = await miniApi('/api/miniapp/phone', gateInitLocked, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact_raw: goodPhoneContact }) });
 const unlockedBoot = await miniApi('/api/miniapp/bootstrap', gateInitLocked);
 assert(goodPhone.status === 200 && goodPhone.json.ok === true && unlockedBoot.json.access.blocked === false && unlockedBoot.json.phone === '0933 333 0000', 'ثبت شماره از Mini App قفل را باز می‌کند و شماره در bootstrap برمی‌گردد');
 
@@ -2707,6 +2717,9 @@ const foreignContact = await signedContactRaw('+989355556668', 999);
 const foreignRes = await miniApi('/api/miniapp/phone', foreignSignInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact_raw: foreignContact }) });
 const foreignRec = await kvJson('u:778');
 assert(foreignRes.status === 403 && foreignRes.json.error === 'contact_user_mismatch' && !(foreignRec && foreignRec.phone), 'شمارهٔ امضاشدهٔ متعلق به حساب دیگر پذیرفته نمی‌شود');
+const noOwnerContact = await signedContactRaw('+989355556669', null);
+const noOwnerRes = await miniApi('/api/miniapp/phone', foreignSignInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact_raw: noOwnerContact }) });
+assert(noOwnerRes.status === 403 && noOwnerRes.json.error === 'contact_user_mismatch', 'contact امضاشده بدون شناسهٔ مالک هم پذیرفته نمی‌شود');
 
 // --- شمارهٔ بین‌المللی (مشتری خارج از ایران) ---
 const INTL_USER = 779;
@@ -2716,12 +2729,12 @@ const intlContact = await signedContactRaw('+49 151 1234 5678', INTL_USER);
 const intlRes = await miniApi('/api/miniapp/phone', intlInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact_raw: intlContact }) });
 const intlRec = await kvJson('u:' + INTL_USER);
 const intlBoot = await miniApi('/api/miniapp/bootstrap', intlInit);
-assert(intlRes.status === 200 && intlRec && intlRec.phone === '+4915112345678' && intlBoot.json.access.blocked === false && intlBoot.json.phone === '+4915112345678',
-  'شمارهٔ خارج از ایران (+۴۹…) هم ثبت می‌شود و قفل شماره را باز می‌کند');
+assert(intlRes.status === 400 && intlRes.json.error === 'iranian_phone_required' && !(intlRec && intlRec.phone) && intlBoot.json.access.blocked === true,
+  'شمارهٔ خارجی—even با امضای تلگرام—تأیید نمی‌شود و قفل را باز نمی‌کند');
 const INTL_TYPED = 780;
 await sendText(INTL_TYPED, '+49 160 9876543');
 const intlTypedRec = await kvJson('u:' + INTL_TYPED);
-assert(intlTypedRec && intlTypedRec.phone === '+491609876543' && intlTypedRec.phone_source === 'text', 'شمارهٔ بین‌المللی تایپ‌شده در چت هم پذیرفته می‌شود');
+assert(!(intlTypedRec && intlTypedRec.phone), 'شمارهٔ خارجی تایپ‌شده در چت ذخیره نمی‌شود');
 
 // --- Mini App: استفاده از پکیج امضاشده و انتظار فعال برای تأیید ---
 assert(miniAppSource.includes('tg.requestContact(async(shared,info)')
@@ -2731,8 +2744,9 @@ assert(miniAppSource.includes('tg.requestContact(async(shared,info)')
   && !miniAppSource.includes('tg.requestContact(()=>reveal(')
   && !miniAppSource.includes("tg.requestContact(()=>{status.textContent='شماره فرستاده شد"),
   'دکمهٔ ارسال شماره در مینی‌اپ پاسخ امضاشدهٔ تلگرام را مستقیم ثبت می‌کند و اگر پیام چت دیر برسد، خودکار تأیید را می‌پاید');
-assert(miniAppSource.includes("inputmode=\"tel\"") && miniAppSource.includes('+۴۹'),
-  'ورودی شماره در مینی‌اپ شمارهٔ بین‌المللی را هم می‌پذیرد');
+assert(!miniAppSource.includes('customerPhoneInput') && !miniAppSource.includes('savePhoneFromCard') && !miniAppSource.includes('شماره را دستی وارد کنید')
+  && miniAppSource.includes('فقط شمارهٔ ایرانیِ همین حساب تلگرام') && miniAppSource.includes('phone.textContent=myPhone'),
+  'مینی‌اپ ورودی دستی ندارد؛ فقط شمارهٔ ایرانیِ اکانت تلگرام را می‌گیرد و تأیید می‌کند');
 
 // --- کانال در Mini App ---
 const gateInitJoin = await signedInitData(TYPE_USER + 20);

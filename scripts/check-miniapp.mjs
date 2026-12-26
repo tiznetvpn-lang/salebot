@@ -29,9 +29,8 @@ try {
 }
 
 // ---------------------------------------------------------------- CSS lint
-// نمای کلی مدیر و نمای مشتری باید «تک‌خطی» بمانند. jsdom در CI نصب نیست، پس
-// این‌جا خودِ CSS را تجزیه می‌کنیم: هر قاعده‌ای که متنِ این دو نما را به شکستن
-// خط وادار کند (white-space:normal، overflow-wrap:anywhere، word-break) رد می‌شود.
+// jsdom در CI نصب نیست؛ در عوض قواعد حیاتیِ جلوگیری از بیرون‌زدن متن را
+// نگهبانی می‌کنیم: متن‌های توضیحی و سلول‌های جدول موبایل باید امکان wrap داشته باشند.
 const openStyle = html.indexOf('<style>');
 const css = html.slice(openStyle + '<style>'.length, closeStyle);
 
@@ -81,18 +80,16 @@ function cssRules(source) {
 
 const parsed = cssRules(css);
 const problems = [];
-const SCOPE = /(#overviewPage|#storePage|\.cv-|\.stat-|\.table-wrap|\.panel-head|\.section-title|\.mini-note|\.type-pill|\.status\b|\.outline-btn|\.table-action|\.btn-primary|\.btn-secondary)/;
-for (const rule of parsed) {
-  if (!SCOPE.test(rule.selector)) continue;
-  if (/white-space\s*:\s*normal/.test(rule.decls)) problems.push(`white-space:normal → ${rule.selector}`);
-  if (/(overflow-wrap\s*:\s*(anywhere|break-word)|word-break\s*:\s*(break-all|break-word))/.test(rule.decls)) problems.push(`شکستن کلمه → ${rule.selector}`);
+const requiredOverflowRules = [
+  ['white-space:normal !important; overflow-wrap:anywhere;', 'متن بلند توضیحی باید قابل‌شکستن باشد'],
+  ['.table-wrap tbody td { white-space:normal !important; overflow:visible; overflow-wrap:anywhere;', 'سلول جدول موبایل باید متن بلند را درون کارت نمایش دهد'],
+  ['.table-wrap tbody td::before { flex:0 1 38%; min-width:0; white-space:normal;', 'برچسب سلول جدول باید در عرض باریک جمع شود'],
+  ['min-width:0; max-width:100%; white-space:normal !important; overflow:visible;', 'مقدار جدول نباید از ظرف خود بیرون بزند']
+];
+for (const [rule, reason] of requiredOverflowRules) {
+  if (!css.includes(rule)) problems.push(reason);
 }
-// جدول‌های موبایل هم باید سلول را یک‌خطی نگه دارند
-const cellRule = parsed.find((r) => /\.table-wrap \.cell\b/.test(r.selector));
-if (!cellRule || !/text-overflow\s*:\s*ellipsis/.test(cellRule.decls)) problems.push('قاعدهٔ .table-wrap .cell با ellipsis پیدا نشد');
-if (!/#overviewPage,\s*#overviewPage \*,\s*#storePage,\s*#storePage \*\s*\{\s*white-space\s*:\s*nowrap/.test(css)) {
-  problems.push('قاعدهٔ پایهٔ تک‌خطی (#overviewPage/#storePage) پیدا نشد');
-}
+if (/(word-break\s*:\s*break-all)/.test(css)) problems.push('word-break:break-all نباید متن فارسی را به‌شکل نامناسب خرد کند');
 // نمونه‌های طراحی (design/variants/*.css) هم نباید قاعدهٔ تک‌خطی را بشکنند
 const variantsDir = path.join(here, '..', 'design', 'variants');
 if (fs.existsSync(variantsDir)) {
@@ -104,7 +101,7 @@ if (fs.existsSync(variantsDir)) {
 }
 
 if (problems.length) {
-  console.error('❌ متنِ نمای کلی/مشتری یا جداول دوباره شکسته می‌شود:');
+  console.error('❌ قواعد ایمنیِ شکستن متن در مینی‌اپ ناقص‌اند:');
   for (const p of problems) console.error('   • ' + p);
   process.exit(1);
 }
@@ -115,4 +112,4 @@ if (legacy) {
   process.exit(1);
 }
 
-console.log('✅ miniapp.html: اسکریپت سالم، بدون لایهٔ قدیمی مشتری و بدون شکستن خط در نمای کلی.');
+console.log('✅ miniapp.html: اسکریپت سالم و قواعد جلوگیری از بیرون‌زدن متن بررسی شدند.');

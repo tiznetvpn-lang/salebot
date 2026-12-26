@@ -6322,10 +6322,16 @@ function planAssignedToPanel(plan, panelId) {
   return assigned.some((id) => id === 'all' || id === String(panelId) || id.toLowerCase() === String(panelId).toLowerCase());
 }
 
+function planOrderValue(plan) {
+  return Number.isFinite(Number(plan && plan.sort_order)) ? Number(plan.sort_order) : Number(plan && plan.price) || 0;
+}
+function comparePlansByOrder(a, b) {
+  return planOrderValue(a) - planOrderValue(b) || (Number(a.price) || 0) - (Number(b.price) || 0) || String(a.id || '').localeCompare(String(b.id || ''));
+}
 function plansForPanel(plans, pid) {
   return Object.values(plans || {})
     .filter((p) => isRecordEnabled(p) && planAssignedToPanel(p, pid))
-    .sort((a, b) => a.price - b.price);
+    .sort(comparePlansByOrder);
 }
 
 async function showPanels(env, chatId, messageId) {
@@ -7380,7 +7386,7 @@ async function adminPanelDetail(env, chatId, messageId, pid) {
 
 async function adminPlans(env, chatId, messageId) {
   const plans = await getPlans(env);
-  const arr = Object.values(plans).sort((a, b) => a.price - b.price);
+  const arr = Object.values(plans).sort(comparePlansByOrder);
   let t = '📦 <b>مدیریت پلن‌ها</b>\n';
   const rows = [];
   if (!arr.length) t += '\n<i>هنوز پلنی ساخته نشده.</i>';
@@ -7412,6 +7418,7 @@ async function adminPlanDetail(env, chatId, messageId, plid) {
     '\n💵 قیمت: <b>' + fmtToman(p.price) + '</b>' +
     '\n🖥 سرورها: ' + esc(pn);
   const rows = [
+    [BTN('⬆️ جابه‌جایی به بالا', 'a_plmove:up:' + p.id), BTN('⬇️ جابه‌جایی به پایین', 'a_plmove:down:' + p.id)],
     [BTN(p.enabled === false ? '✅ فعال‌سازی' : '⛔ غیرفعال‌سازی', 'a_plt:' + p.id)],
     [BTN('🗑 حذف پلن', 'a_pldel:' + p.id)],
     [BTN('◀️ پلن‌ها', 'a_plans')]
@@ -7587,38 +7594,19 @@ function normalizePhone(raw) {
   return /^09\d{9}$/.test(s) ? s : '';
 }
 
-// شمارهٔ بین‌المللی (مثل +49…) هم پذیرفته می‌شود؛ مشتری‌های خارج از ایران هم
-// باید بتوانند شماره‌شان را ثبت کنند. خروجی یا 09xxxxxxxxx است یا +<کد کشور><شماره>.
-function normalizeAnyPhone(raw) {
-  const iran = normalizePhone(raw);
-  if (iran) return iran;
-  const fa = '۰۱۲۳۴۵۶۷۸۹';
-  let s = String(raw == null ? '' : raw).trim();
-  s = s.replace(/[۰-۹]/g, (d) => String(fa.indexOf(d)));
-  s = s.replace(/[^\d+]/g, '');
-  if (s.startsWith('00')) s = '+' + s.slice(2);
-  // بدون «+» نمی‌توان کشور را حدس زد؛ آن حالت همان مسیر ایرانی بالا پوشش داده شده.
-  if (!s.startsWith('+')) return '';
-  s = '+' + s.slice(1).replace(/\D/g, '');
-  return /^\+[1-9]\d{7,14}$/.test(s) ? s : '';
-}
 
 function isVerifiedPhone(raw) {
-  return !!normalizeAnyPhone(raw);
+  return !!normalizePhone(raw);
 }
 
 function phonePretty(raw) {
   const n = normalizePhone(raw);
-  if (n) return n.slice(0, 4) + ' ' + n.slice(4, 7) + ' ' + n.slice(7);
-  return normalizeAnyPhone(raw);
+  return n ? n.slice(0, 4) + ' ' + n.slice(4, 7) + ' ' + n.slice(7) : '';
 }
 
 function phoneMasked(raw) {
   const n = normalizePhone(raw);
-  if (n) return n.slice(0, 4) + '***' + n.slice(-4);
-  const intl = normalizeAnyPhone(raw);
-  if (!intl) return '';
-  return intl.slice(0, 5) + '***' + intl.slice(-3);
+  return n ? n.slice(0, 4) + '***' + n.slice(-4) : '';
 }
 
 // کیبورد درخواست شماره (دکمهٔ بومی تلگرام؛ همیشه شمارهٔ خودِ کاربر را می‌فرستد)
@@ -7816,9 +7804,8 @@ function defaultJoinText(gate) {
 }
 
 function defaultPhoneText(cfg) {
-  return '📱 <b>ثبت شمارهٔ موبایل</b>\n\n' +
-    'برای ادامه، شمارهٔ خودتان را با دکمهٔ زیر بفرستید.\n' +
-    'می‌توانید شماره را تایپ کنید؛ مثال: <code>۰۹۱۲۱۲۳۴۵۶۷</code>';
+  return '📱 <b>تأیید شمارهٔ موبایل</b>\n\n' +
+    'برای ادامه، فقط شمارهٔ ایرانیِ همین حساب تلگرام را با دکمهٔ زیر ارسال کنید. شمارهٔ تایپ‌شده یا شمارهٔ حساب دیگر پذیرفته نمی‌شود.';
 }
 
 async function sendJoinGate(env, chatId, gate, cfg) {
@@ -7875,9 +7862,9 @@ async function saveSharedPhone(env, user, contact, chatId, origin) {
     await msg(env, chatId, '⚠️ این شماره متعلق به حساب شما نیست. دکمهٔ «📱 ارسال شماره من» را بزنید تا شمارهٔ خودتان ثبت شود.', phoneRequestMarkup());
     return false;
   }
-  const phone = normalizeAnyPhone(contact.phone_number);
+  const phone = normalizePhone(contact.phone_number);
   if (!phone) {
-    await msg(env, chatId, '⚠️ شمارهٔ ارسالی معتبر نیست. شماره را دستی بفرستید؛ مثال: <code>۰۹۱۲۱۲۳۴۵۶۷</code> یا <code>+4915112345678</code>', phoneRequestMarkup());
+    await msg(env, chatId, '⚠️ فقط شمارهٔ موبایل ایران پذیرفته می‌شود. شمارهٔ خودتان را با دکمهٔ تلگرام بفرستید؛ تایپ دستی امکان‌پذیر نیست.', phoneRequestMarkup());
     return false;
   }
   user.phone = phone;
@@ -7891,16 +7878,6 @@ async function saveSharedPhone(env, user, contact, chatId, origin) {
   return true;
 }
 
-async function saveTypedPhone(env, user, raw, chatId) {
-  const phone = normalizeAnyPhone(raw);
-  if (!phone) return false;
-  user.phone = phone;
-  user.phone_at = Date.now();
-  user.phone_source = 'text';
-  await saveUser(env, user);
-  await msg(env, chatId, '✅ شمارهٔ ' + phonePretty(phone) + ' ثبت شد.');
-  return true;
-}
 
 /* ── پنل ادمین: 🔒 قفل کانال و شماره ────────────────────────────────────── */
 
@@ -8340,6 +8317,21 @@ async function onCallback(env, q, origin) {
     await savePlans(env, plans);
     await adminPlans(env, chatId, messageId);
     return;
+  }
+  if (data.startsWith('a_plmove:')) {
+    if (!await needAdmin()) return;
+    const parts = data.slice(9).split(':');
+    const direction = parts[0]; const planId = parts.slice(1).join(':');
+    const plans = await getPlans(env); const ordered = Object.values(plans).sort(comparePlansByOrder);
+    const index = ordered.findIndex((item) => String(item.id) === planId);
+    const target = direction === 'up' ? index - 1 : direction === 'down' ? index + 1 : index;
+    if (index < 0 || target < 0 || target >= ordered.length) { await ansCb(env, q.id, 'به این سمت جابه‌جایی ممکن نیست.'); return; }
+    ordered.forEach((item, i) => { item.sort_order = i; });
+    const currentOrder = ordered[index].sort_order;
+    ordered[index].sort_order = ordered[target].sort_order;
+    ordered[target].sort_order = currentOrder;
+    await savePlans(env, plans); await ansCb(env, q.id, 'ترتیب ذخیره شد ✅');
+    await adminPlanDetail(env, chatId, messageId, planId); return;
   }
   if (data.startsWith('a_plt:')) {
     if (!await needAdmin()) return;
@@ -9431,8 +9423,9 @@ async function onMessage(env, m, origin) {
       const saved = await saveSharedPhone(env, u, m.contact, chatId, origin);
       if (!saved) return;
     } else if (gateCfg.phone_required === true && !isVerifiedPhone(u.phone) && text && !text.startsWith('/')) {
-      // ثبت دستیِ شماره فقط وقتی قفل شماره روشن است و کاربر هنوز شماره ندارد
-      if (normalizeAnyPhone(text)) await saveTypedPhone(env, u, text, chatId);
+      // شمارهٔ تایپ‌شده هرگز به‌عنوان شمارهٔ تأییدشده ثبت نمی‌شود؛ فقط request_contact تلگرام معتبر است.
+      await msg(env, chatId, '⚠️ برای تأیید، شمارهٔ موبایل ایرانِ همین حساب تلگرام را با دکمهٔ زیر ارسال کنید؛ شمارهٔ تایپ‌شده پذیرفته نیست.', phoneRequestMarkup());
+      return;
     }
     if (await enforceAccess(env, u, chatId, gateCfg)) return;
   }
@@ -10646,7 +10639,7 @@ async function verifyMiniAppContactPayload(raw, botToken, nowSec) {
   try { contact = JSON.parse(params.get('contact') || 'null'); } catch (e) { return null; }
   if (!contact || typeof contact !== 'object') return null;
   return {
-    phone: normalizeAnyPhone(contact.phone_number),
+    phone: normalizePhone(contact.phone_number),
     user_id: contact.user_id == null ? '' : String(contact.user_id),
     first_name: String(contact.first_name || '').slice(0, 128)
   };
@@ -11621,11 +11614,11 @@ async function miniAppCustomerData(env, user) {
       products.push({
         panel_id: String(panel.id), panel_name: String(panel.name || ''),
         plan_id: String(plan.id), title: String(plan.title || ''), gb: Number(plan.gb || 0),
-        days: Number(plan.days || 0), price: price
+        days: Number(plan.days || 0), price: price, sort_order: planOrderValue(plan)
       });
     }
   }
-  products.sort((a,b) => a.price - b.price || a.title.localeCompare(b.title, 'fa'));
+  products.sort((a,b) => a.sort_order - b.sort_order || a.price - b.price || a.title.localeCompare(b.title, 'fa'));
   const freeSubscription = await miniAppFreeSubscriptionAvailability(env, user, cfg, panels);
   return {
     ok: true,
@@ -12334,8 +12327,9 @@ async function miniAppAdminManagedPlans(env) {
   return {
     ok: true,
     items: Object.values(plans || {}).map((p) => Object.assign(miniAppAdminPlanView(p), {
-      servers: Object.entries(panels || {}).filter(([key, x]) => x && planAssignedToPanel(p, x.id || key)).map(([key, x]) => String(x.name || x.id || key))
-    })).sort((a,b) => a.price - b.price),
+      servers: Object.entries(panels || {}).filter(([key, x]) => x && planAssignedToPanel(p, x.id || key)).map(([key, x]) => String(x.name || x.id || key)),
+      sort_order: planOrderValue(p)
+    })).sort(comparePlansByOrder),
     panels: Object.entries(panels || {}).map(([key, p]) => ({ id: String(p.id || key), name: String(p.name || ''), enabled: isRecordEnabled(p) }))
   };
 }
@@ -12347,6 +12341,19 @@ async function miniAppAdminPlanAction(env, body) {
   const panels = await getPanels(env);
   const id = String(data.id || '').slice(0, 40);
   const old = id ? plans[id] : null;
+  if (action === 'move') {
+    if (!old) return { data: { ok: false, error: 'plan_not_found' }, status: 404 };
+    const direction = String(data.direction || '');
+    if (direction !== 'up' && direction !== 'down') return { data: { ok: false, error: 'invalid_plan_direction' }, status: 400 };
+    const ordered = Object.values(plans).sort(comparePlansByOrder);
+    const index = ordered.findIndex((p) => String(p.id) === id);
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= ordered.length) return { data: { ok: false, error: 'plan_order_boundary' }, status: 409 };
+    ordered.forEach((p, i) => { p.sort_order = i; });
+    const first = ordered[index].sort_order; ordered[index].sort_order = ordered[target].sort_order; ordered[target].sort_order = first;
+    await savePlans(env, plans);
+    return { data: { ok: true }, status: 200 };
+  }
   if (action === 'toggle' || action === 'archive') {
     if (!old) return { data: { ok: false, error: 'plan_not_found' }, status: 404 };
     if (action === 'toggle') { old.enabled = !isRecordEnabled(old); old.archived = false; delete old.archived_at; }
@@ -12761,11 +12768,11 @@ async function miniAppAgentOverview(env, agent, user) {
         panel_id: panelId, panel_name: String(panel.name || ''),
         plan_id: String(plan.id || planKey), title: String(plan.title || ''),
         gb: Number(plan.gb || 0), days: Number(plan.days || 0),
-        agent_price: price, public_price: Number(plan.price || 0)
+        agent_price: price, public_price: Number(plan.price || 0), sort_order: planOrderValue(plan)
       });
     }
   }
-  products.sort((a,b) => a.agent_price - b.agent_price || a.title.localeCompare(b.title, 'fa'));
+  products.sort((a,b) => a.sort_order - b.sort_order || a.agent_price - b.agent_price || a.title.localeCompare(b.title, 'fa'));
   return {
     ok: true, agent: miniAppAgentView(agent, user), products: products,
     subscriptions: subscriptions.items, subscriptions_partial: subscriptions.partial,
@@ -13261,14 +13268,14 @@ async function miniAppApi(request, env, url) {
       // شماره‌ای که تلگرام با requestContact داده و خودش امضا کرده؛ قابل جعل نیست.
       const verified = await verifyMiniAppContactPayload(body.contact_raw, env.BOT_TOKEN);
       if (!verified) return miniAppJson({ ok: false, error: 'invalid_contact_signature' }, 400);
-      if (verified.user_id && verified.user_id !== String(user.tg_id)) return miniAppJson({ ok: false, error: 'contact_user_mismatch' }, 403);
-      phone = verified.phone;
+      if (!verified.user_id || verified.user_id !== String(user.tg_id)) return miniAppJson({ ok: false, error: 'contact_user_mismatch' }, 403);
+      phone = normalizePhone(verified.phone);
       source = 'contact_signed';
-      if (!phone) return miniAppJson({ ok: false, error: 'invalid_phone' }, 400);
+      if (!phone) return miniAppJson({ ok: false, error: 'iranian_phone_required' }, 400);
     } else {
-      phone = normalizeAnyPhone(body && body.phone);
-      if (!phone) return miniAppJson({ ok: false, error: 'invalid_phone' }, 400);
+      return miniAppJson({ ok: false, error: 'signed_contact_required' }, 400);
     }
+    if (!phone) return miniAppJson({ ok: false, error: 'iranian_phone_required' }, 400);
     user.phone = phone;
     user.phone_at = Date.now();
     user.phone_source = source;
