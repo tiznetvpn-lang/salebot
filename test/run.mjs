@@ -3008,7 +3008,6 @@ await sendText(U12, '🏠 منوی اصلی');
 const homeTapMsg = TG.slice(homeTapAt).filter((x) => x.method === 'sendMessage' && String(x.params.chat_id) === String(U12)
   && x.params.reply_markup && x.params.reply_markup.keyboard).at(-1);
 const homeTapKb = (homeTapMsg && homeTapMsg.params.reply_markup.keyboard || []).flat().map(b => b.text);
-console.error('DBGT', JSON.stringify(String(homeTapMsg && homeTapMsg.params.text).slice(0,60)));
 assert(homeTapMsg && String(homeTapMsg.params.text || '').includes('تیزنت VPN | TiznetVPN')
   && homeTapKb[0] === '📱 ورود به اپ' && homeTapKb.at(-1) === '🏠 منوی اصلی'
   && homeTapKb.includes('🛍 اشتراک بخرم'),
