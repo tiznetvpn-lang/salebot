@@ -2024,6 +2024,16 @@ const chatSubRecord = chatOrderApproved.sub_sid ? await kvJson('s:' + chatOrderA
 const chatPanelUser = chatSubRecord ? hUsers.get(chatSubRecord.uuid) : null;
 assert(chatPanelUser && chatPanelUser.name === String(CHATU),
   'نام اکانت ساخته‌شده در پنل دقیقاً آیدی عددی تلگرام است (بدون پیشوند و پسوند)');
+assert(workerSource.includes("BTN('📦 نمایش اکانت خریداری‌شده', 'sub:' + subscriptionId)")
+  && workerSource.includes("BTN('🧾 تاریخچهٔ خرید', 'menu:orders')")
+  && workerSource.includes('chatPurchaseDeliveryKb(sid)'),
+  'پیام تحویل خرید دکمهٔ مستقیم نمایش اشتراک خریداری‌شده و تاریخچهٔ خرید را دارد');
+await press(CHATU, 'menu:orders');
+assert(String(lastMsgTo(CHATU).params.text || '').includes(chatOrderId), 'دکمهٔ تاریخچهٔ خرید، سفارش تازه‌تأییدشده را در چت نمایش می‌دهد');
+await press(CHATU, 'sub:' + chatOrderApproved.sub_sid);
+assert(TG.some((x) => x.method === 'editMessageText' && String(x.params.chat_id) === String(CHATU)
+  && String(x.params.text || '').includes('جزئیات اشتراک') && String(x.params.text || '').includes('لینک اشتراک')),
+  'دکمهٔ نمایش اکانت خریداری‌شده، جزئیات و لینک همان اشتراک را باز می‌کند');
 // لغو سفارش باز از داخل چت
 const chatCancelCode = await dcPost('/api/miniapp/admin/discounts', adminInit, { action: 'save', code: 'CANCEL10', type: 'percent', value: 10, per_account_limit: 2 });
 await sendText(CHATU, '🛍 خرید اشتراک');
@@ -3716,7 +3726,16 @@ assert(
   && androidBootKt.includes('GuardService.start'),
   'سرویس پس‌زمینه پایدار است و بعد از بوت دوباره بالا می‌آید');
 const androidVersionCode = Number((androidGradleProps.match(/tiznet\.versionCode=(\d+)/) || [])[1] || 0);
-assert(androidVersionCode >= 3, 'versionCode اپ اندروید با هر انتشار یکی زیاد می‌شود (فعلی: ' + androidVersionCode + ')');
+assert(androidVersionCode >= 4, 'versionCode اپ اندروید با هر انتشار یکی زیاد می‌شود (فعلی: ' + androidVersionCode + ')');
+const androidPalette = fs.readFileSync(path.join(androidAppRoot, 'res', 'values', 'colors.xml'), 'utf8');
+const androidOrdersLayout = readAndroid(path.join('java', 'site', 'tiznet', 'app', 'MainActivity.kt'));
+const androidMainLayout = readAndroid(path.join('res', 'layout', 'activity_main.xml'));
+assert(androidPalette.includes('#0A2A41') && androidPalette.includes('#0F4266') && androidPalette.includes('#F7FAFC')
+  && !androidPalette.includes('#4A0911') && androidMainLayout.includes('@color/tz_nav_item'),
+  'تم اندروید با پالت آبی‌وسفید مینی‌اپ و کنتراست واضح ناوبری هم‌خوان است');
+assert(androidOrdersLayout.includes('android.widget.HorizontalScrollView(this)') && androidOrdersLayout.includes('minHeight = Ui.dp(context, 48)')
+  && androidOrdersLayout.includes('R.color.tz_on_primary'),
+  'فیلترهای سفارش در موبایل قابل پیمایش‌اند و چیپ فعال با متن پرکنتراست و ناحیهٔ لمس مناسب نمایش داده می‌شود');
 const androidBankSmsKt = readAndroid(path.join('java', 'site', 'tiznet', 'app', 'BankSms.kt'));
 const androidBankSmsTest = fs.readFileSync(path.join(androidRoot, 'app', 'src', 'test', 'java', 'site', 'tiznet', 'app', 'BankSmsTest.kt'), 'utf8');
 const androidWorkflow = fs.readFileSync(path.join(here, '..', '.github', 'workflows', 'android.yml'), 'utf8');
@@ -3736,6 +3755,25 @@ assert(
   'تست‌های تحلیل پیامک قبل از ساخت APK در Actions اجرا می‌شوند');
 const androidVersionName = String((androidGradleProps.match(/tiznet\.versionName=([\w.]+)/) || [])[1] || '');
 assert(/^\d+\.\d+\.\d+$/.test(androidVersionName), 'versionName اپ اندروید سه‌بخشی است: ' + androidVersionName);
+
+// ---------- افزودن روز گروهی مدیر ----------
+const bulkDaysAdminInit = await signedInitData(ADMIN);
+const bulkDaysUuid = 'bbbbbbbb-2222-3333-4444-555555555555';
+const bulkDaysBefore = { uuid: bulkDaysUuid, name: 'bulk-days-test', package_days: 9, start_date: '2020-01-01', current_usage_GB: 4.25, usage_limit_GB: 12, enable: false, is_active: false };
+hUsers.set(bulkDaysUuid, { ...bulkDaysBefore });
+await env.DB.put('s:bulk-days-test', JSON.stringify({ sid: 'bulk-days-test', uuid: bulkDaysUuid, panel_id: pid, start_date: '2020-01-01', status: 'expired' }));
+const bulkDaysStart = await miniApi('/api/miniapp/admin/subscriptions/add-days', bulkDaysAdminInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', days: 5 }) });
+let bulkDaysResult = bulkDaysStart;
+while (bulkDaysResult.json.has_more) bulkDaysResult = await miniApi('/api/miniapp/admin/subscriptions/add-days', bulkDaysAdminInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'continue' }) });
+const bulkDaysAfter = hUsers.get(bulkDaysUuid);
+assert(bulkDaysStart.status === 200 && bulkDaysResult.json.job.status === 'completed' && bulkDaysResult.json.job.extended >= 1
+  && bulkDaysAfter.package_days === 14 && bulkDaysAfter.start_date === '2020-01-01' && bulkDaysAfter.current_usage_GB === 4.25
+  && bulkDaysAfter.usage_limit_GB === 12 && bulkDaysAfter.enable === false,
+  'افزودن روز گروهی از Mini App اشتراک منقضی/خاموش را می‌گیرد و فقط package_days را افزایش می‌دهد');
+const bulkDaysInvalid = await miniApi('/api/miniapp/admin/subscriptions/add-days', bulkDaysAdminInit, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', days: 0 }) });
+assert(bulkDaysInvalid.status === 400 && bulkDaysInvalid.json.error === 'invalid_days', 'افزودن روز گروهی مقدار نامعتبر را رد می‌کند');
+assert(miniAppSource.includes('customerBulkAddDays') && miniAppSource.includes('data-bulk-days-review') && miniAppSource.includes("type:'bulkAddDays'"), 'دکمهٔ Mini App افزودن روز را به فرم، تأیید نهایی و گزارش عملیات وصل می‌کند');
+assert(workerSource.includes("BTN('➕ افزودن روز به همهٔ اشتراک‌ها', 'a_adddays_all')") && workerSource.includes("data === 'a_adddays_next'"), 'چت مدیر امکان شروع و ادامهٔ افزودن روز دسته‌ای را دارد');
 
 console.log('— تمام —');
 if (process.exitCode) console.error('❌ بعضی تست‌ها شکست خوردند');

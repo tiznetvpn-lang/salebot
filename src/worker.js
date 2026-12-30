@@ -4893,6 +4893,14 @@ async function chatAgentText(env, u, cfg) {
 function chatSectionKb() {
   return chatMenuKB([[BTN('🛍 خرید اشتراک', 'menu:buy'), BTN('◀️ منو', 'menu:home')]]);
 }
+function chatPurchaseDeliveryKb(sid) {
+  const subscriptionId = String(sid || '');
+  const rows = [];
+  if (subscriptionId) rows.push([BTN('📦 نمایش اکانت خریداری‌شده', 'sub:' + subscriptionId)]);
+  rows.push([BTN('🧾 تاریخچهٔ خرید', 'menu:orders'), BTN('📦 همهٔ اشتراک‌ها', 'menu:subs')]);
+  rows.push([BTN('📖 راهنما', 'help'), BTN('📥 دانلود اپ‌ها', 'apps')]);
+  return chatMenuKB(rows);
+}
 
 // اجرای یک دکمهٔ کیبورد چت بر اساس شناسه؛ همهٔ مسیرها یک منبع داده دارند.
 async function runChatButton(env, u, chatId, id, origin, cfgIn) {
@@ -6831,7 +6839,7 @@ async function approveOrder(env, o, options) {
     await applyCommission(env, cfg, u, o.amount, o.id);
     const t = await deliveryText(env, panel, plan, created, false);
     if (!opts.suppressCustomer) {
-      try { await deliverSubscriptionWithQr(env, o.tg_id, t, userLink(panel, created.uuid), KB([[BTN('📖 راهنما', 'help'), BTN('📥 دانلود اپ‌ها', 'apps')], [BTN('📦 اشتراک‌های من', 'mysubs')]])); }
+      try { await deliverSubscriptionWithQr(env, o.tg_id, t, userLink(panel, created.uuid), chatPurchaseDeliveryKb(sid)); }
       catch (e) { try { await notifyAdmins(env, '⚠️ سفارش <code>' + esc(o.id) + '</code> تأیید و سرویس ساخته شد، اما پیام تحویل به مشتری نرسید.'); } catch (e2) {} }
     }
     return;
@@ -6866,7 +6874,7 @@ async function approveOrder(env, o, options) {
     await applyCommission(env, cfg, u, o.amount, o.id);
     const t = await deliveryText(env, panel, plan, patched, true);
     if (!opts.suppressCustomer) {
-      try { await deliverSubscriptionWithQr(env, o.tg_id, t, userLink(panel, sub.uuid), KB([[BTN('📦 اشتراک‌های من', 'mysubs')], [BTN('🏠 منوی اصلی', 'home')]])); }
+      try { await deliverSubscriptionWithQr(env, o.tg_id, t, userLink(panel, sub.uuid), chatPurchaseDeliveryKb(sub.sid)); }
       catch (e) { try { await notifyAdmins(env, '⚠️ تمدید سفارش <code>' + esc(o.id) + '</code> انجام شد، اما پیام تحویل به مشتری نرسید.'); } catch (e2) {} }
     }
     return;
@@ -6915,7 +6923,7 @@ async function walletBuy(env, u, pid, plid, messageId) {
     });
     await applyCommission(env, cfg, u, plan.price, saleId);
     const t = await deliveryText(env, panel, plan, created, false);
-    await deliverSubscriptionWithQr(env, u.tg_id, t, userLink(panel, created.uuid), KB([[BTN('📖 راهنما', 'help'), BTN('📥 دانلود اپ‌ها', 'apps')], [BTN('📦 اشتراک‌های من', 'mysubs')]]));
+    await deliverSubscriptionWithQr(env, u.tg_id, t, userLink(panel, created.uuid), chatPurchaseDeliveryKb(sid));
     try { await notifyAdmins(env, '⚡ <b>خرید فوری با کیف پول</b>\n👤 <code>' + u.tg_id + '</code>\n📦 ' + esc(plan.title) + '\n🖥 ' + esc(panel.name) + '\n💵 ' + fmtToman(plan.price)); } catch (e) {}
   } catch (e) {
     u.balance += plan.price; // برگشت وجه در صورت خطا
@@ -6964,7 +6972,7 @@ async function walletRenew(env, u, sid, plid, messageId) {
     });
     await applyCommission(env, cfg, u, plan.price, saleId);
     const t = await deliveryText(env, panel, plan, patched, true);
-    await deliverSubscriptionWithQr(env, u.tg_id, t, userLink(panel, sub.uuid), KB([[BTN('📦 اشتراک‌های من', 'mysubs')]]));
+    await deliverSubscriptionWithQr(env, u.tg_id, t, userLink(panel, sub.uuid), chatPurchaseDeliveryKb(sid));
   } catch (e) {
     u.balance += plan.price;
     await saveUser(env, u);
@@ -7071,6 +7079,19 @@ async function showRef(env, chatId, messageId, u) {
   else await msg(env, chatId, text, kb);
 }
 
+async function adminBulkAddDaysMessage(env, chatId, job, hasMore, error) {
+  const t = error
+    ? '⚠️ عملیات متوقف شد: <code>' + esc(error) + '</code>' + (job ? '\nپیشرفت تا این لحظه: ' + faNum(job.extended || 0) + ' اکانت تمدید شد.' : '')
+    : '✅ <b>افزودن روز به اشتراک‌ها</b>\n\nروز اضافه‌شده: <b>' + faNum(job && job.days || 0) + '</b>' +
+      '\nاکانت‌های به‌روزشده: <b>' + faNum(job && job.extended || 0) + '</b>' +
+      '\nردشده/بدون اطلاعات کافی: <b>' + faNum(job && job.skipped || 0) + '</b>' +
+      '\nخطاهای پنل: <b>' + faNum(job && job.failed || 0) + '</b>' +
+      '\nبررسی‌شده: <b>' + faNum(job && job.processed || 0) + '</b>' +
+      (hasMore ? '\n\nبستهٔ بعدی هنوز باقی است؛ برای ادامه دکمه را بزنید.' : '\n\nعملیات کامل شد.');
+  const rows = hasMore ? [[BTN('ادامهٔ افزودن روزها', 'a_adddays_next')], [BTN('◀️ پنل مدیریت', 'admin')]] : [[BTN('◀️ پنل مدیریت', 'admin')]];
+  await msg(env, chatId, t, KB(rows));
+}
+
 /* ============================ پنل ادمین ============================ */
 
 async function adminHome(env, chatId, messageId) {
@@ -7081,6 +7102,7 @@ async function adminHome(env, chatId, messageId) {
     [BTN('📊 آمار', 'a_stats'), BTN('🧾 سفارش‌ها (' + pend.length + ')', 'a_orders')],
     [BTN('🖥 پنل‌ها', 'a_panels'), BTN('📦 پلن‌ها', 'a_plans')],
     [BTN('💳 کارت', 'a_cards'), BTN('👥 کاربران', 'a_users')],
+    [BTN('➕ افزودن روز به همهٔ اشتراک‌ها', 'a_adddays_all')],
     [BTN('🤝 نماینده‌ها', 'a_agents'), BTN('🛍 پیش‌نمایش فروشگاه', 'a_store')],
     [BTN('💸 برداشت‌ها (' + wpend.length + ')', 'a_wd'), BTN('📢 پیام همگانی', 'a_bc')],
     [BTN('⚙️ تنظیمات', 'a_set')]
@@ -8374,6 +8396,21 @@ async function onCallback(env, q, origin) {
     await msg(env, chatId, '👤 نام صاحب کارت را بفرستید:');
     return;
   }
+  if (data === 'a_adddays_all') {
+    if (!await needAdmin()) return;
+    await ansCb(env, q.id);
+    await setState(env, from.id, 'a_adddays_all_days', {});
+    await msg(env, chatId, '➕ <b>افزودن روز به همهٔ اشتراک‌ها</b>\n\nتعداد روزی که به مدت همهٔ اکانت‌های ثبت‌شده اضافه شود را به عدد صحیح بفرستید (۱ تا ۳۶۵۰). فقط مدت اشتراک تغییر می‌کند؛ تاریخ شروع، حجم، مصرف و روشن/خاموش بودن اکانت دست‌نخورده می‌ماند. برای لغو، «لغو» بفرستید.');
+    return;
+  }
+  if (data === 'a_adddays_next') {
+    if (!await needAdmin()) return;
+    await ansCb(env, q.id, 'در حال ادامه…');
+    const job = await kvGet(env, BULK_ADD_DAYS_JOB_KEY, null);
+    const result = await bulkAddSubscriptionDays(env, from.id, { action: 'continue' });
+    await adminBulkAddDaysMessage(env, chatId, result.data.job || job, result.status === 200 ? result.data.has_more : false, result.data.error);
+    return;
+  }
   if (data === 'a_users') {
     if (!await needAdmin()) return;
     await ansCb(env, q.id);
@@ -9149,6 +9186,16 @@ async function onStateText(env, u, chatId, text) {
     await saveCfg(env, cfg);
     await clearState(env, u.tg_id);
     await msg(env, chatId, '✅ نام صاحب کارت ذخیره شد.', KB([[BTN('💳 کارت', 'a_cards')]]));
+    return true;
+  }
+
+  if (step === 'a_adddays_all_days' && adm) {
+    if (chatWizardCancelText(text)) { await clearState(env, u.tg_id); await msg(env, chatId, 'لغو شد.', KB([[BTN('◀️ پنل مدیریت', 'admin')]])); return true; }
+    const days = Number(normDigits(text).replace(/[^0-9]/g, ''));
+    if (!Number.isInteger(days) || days < 1 || days > 3650) { await msg(env, chatId, '❌ عدد معتبر بفرستید؛ تعداد روز باید بین ۱ تا ۳۶۵۰ باشد.'); return true; }
+    await clearState(env, u.tg_id);
+    const result = await bulkAddSubscriptionDays(env, u.tg_id, { action: 'start', days: days });
+    await adminBulkAddDaysMessage(env, chatId, result.data.job, result.status === 200 && result.data.has_more, result.data.error);
     return true;
   }
 
@@ -11133,6 +11180,54 @@ function customerSubscriptionSummary(user, plans, now, lookup) {
     } else expired++;
   }
   return { active: active, expiring_soon: expiring, expired: expired, next_expiry: next, total: active + expired };
+}
+
+const BULK_ADD_DAYS_JOB_KEY = 'admin:bulk_add_subscription_days';
+async function bulkAddSubscriptionDays(env, adminId, input) {
+  const data = input && typeof input === 'object' ? input : {};
+  const action = String(data.action || '');
+  let job = await kvGet(env, BULK_ADD_DAYS_JOB_KEY, null);
+  if (action === 'start') {
+    const days = Number(normDigits(data.days));
+    if (!Number.isInteger(days) || days < 1 || days > 3650) return { data: { ok: false, error: 'invalid_days' }, status: 400 };
+    if (job && job.status === 'running') return { data: { ok: false, error: 'bulk_add_days_in_progress', job: job }, status: 409 };
+    job = { id: uid(10), admin_id: String(adminId), days: days, cursor: null, processed: 0, extended: 0, skipped: 0, failed: 0, status: 'running', started_at: Date.now(), updated_at: Date.now() };
+    await kvPut(env, BULK_ADD_DAYS_JOB_KEY, job);
+  } else if (action === 'status') {
+    return { data: { ok: true, job: job || null }, status: 200 };
+  } else if (action !== 'continue') {
+    return { data: { ok: false, error: 'invalid_bulk_add_days_action' }, status: 400 };
+  }
+  if (!job || job.status !== 'running') return { data: { ok: false, error: 'bulk_add_days_not_running', job: job || null }, status: 409 };
+  if (String(job.admin_id) !== String(adminId)) return { data: { ok: false, error: 'bulk_add_days_owner_mismatch' }, status: 403 };
+  const lockKey = BULK_ADD_DAYS_JOB_KEY + ':lock';
+  const lock = await kvGet(env, lockKey, null);
+  if (lock && Date.now() - Number(lock.at || 0) < 120000) return { data: { ok: false, error: 'bulk_add_days_processing', job: job }, status: 409 };
+  await kvPut(env, lockKey, { at: Date.now(), job_id: job.id }, 180);
+  try {
+    const page = await env.DB.list({ prefix: 's:', limit: 15, cursor: job.cursor || undefined });
+    const panels = await getPanels(env);
+    for (const key of (page.keys || [])) {
+      job.processed++;
+      const sub = await kvGet(env, key.name, null);
+      if (!sub || sub.purged_at || !sub.uuid || !sub.panel_id) { job.skipped++; continue; }
+      const panel = panels[String(sub.panel_id)];
+      if (!panel || !panel.api_base || !panel.api_key) { job.skipped++; continue; }
+      try {
+        const live = await hGetLive(panel, String(sub.uuid));
+        const oldDays = Number(live && live.package_days);
+        if (!Number.isSafeInteger(oldDays) || oldDays < 0 || oldDays + Number(job.days) > 1000000) { job.skipped++; continue; }
+        // تغییر فقط package_days؛ start_date، مصرف و enable دست‌نخورده می‌مانند.
+        await hreq(panel, 'PATCH', '/user/' + encodeURIComponent(String(sub.uuid)) + '/', { package_days: oldDays + Number(job.days) });
+        job.extended++;
+      } catch (e) { job.failed++; }
+    }
+    job.cursor = page.cursor || null;
+    if (page.list_complete || !job.cursor) { job.status = 'completed'; job.finished_at = Date.now(); }
+    job.updated_at = Date.now();
+    await kvPut(env, BULK_ADD_DAYS_JOB_KEY, job);
+    return { data: { ok: true, job: job, has_more: job.status === 'running' }, status: 200 };
+  } finally { await kvDel(env, lockKey); }
 }
 
 async function miniAppAdminCustomers(env, query, limit, options) {
@@ -13736,6 +13831,13 @@ async function miniAppApi(request, env, url) {
         return miniAppJson(result.data, result.status);
       }
       return miniAppJson({ ok: false, error: 'method_not_allowed' }, 405);
+    }
+    if (path === '/api/miniapp/admin/subscriptions/add-days') {
+      if (request.method !== 'POST') return miniAppJson({ ok: false, error: 'method_not_allowed' }, 405);
+      const body = await readBody();
+      if (!body) return miniAppJson({ ok: false, error: 'invalid_json' }, 400);
+      const result = await bulkAddSubscriptionDays(env, identity.user.id, body);
+      return miniAppJson(result.data, result.status);
     }
     if (path === '/api/miniapp/admin/customers' && request.method === 'GET') {
       return miniAppJson(await miniAppAdminCustomers(env, url.searchParams.get('q') || '', url.searchParams.get('limit') || 50, {
