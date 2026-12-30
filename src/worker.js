@@ -2688,9 +2688,9 @@ const DEFAULT_SETTINGS = {
   join_lock_text: '',       // متن دلخواه پیام قفل کانال
   phone_required: false,    // قفل شمارهٔ موبایل
   phone_lock_text: '',      // متن دلخواه پیام قفل شماره
-  // دکمه‌های شیشه‌ای (inline) داخل چت مشتری: هر بخش با یک لمس باز می‌شود،
-  // حتی اگر مینی‌اپ روی گوشی مشتری باز نشود. پیش‌فرض روشن است.
-  chat_inline_enabled: true
+  // منوی اصلی فقط در کیبورد پایین نمایش داده می‌شود؛ مدیر می‌تواند inline را صریحاً روشن کند.
+  chat_inline_enabled: false,
+  chat_inline_user_set: false
 };
 
 async function getCfg(env) {
@@ -3267,18 +3267,17 @@ function isAdminChat(env, chatId) {
 // خرید کامل، اشتراک‌ها، کیف پول، سفارش‌ها و بقیهٔ بخش‌ها.
 // مدیر می‌تواند از تنظیمات چت یا مینی‌اپ خاموشش کند تا رفتار قبلی برگردد.
 const CHAT_INLINE_TTL = 5000;
-let CHAT_INLINE_CACHE = { at: 0, enabled: true };
+let CHAT_INLINE_CACHE = { at: 0, enabled: false };
+function chatInlineSettingEnabled(cfg) { return !!(cfg && cfg.chat_inline_user_set === true && cfg.chat_inline_enabled === true); }
 async function chatInlineEnabled(env, force) {
   let flag = CHAT_INLINE_CACHE.enabled;
   if (force || !CHAT_INLINE_CACHE.at || Date.now() - CHAT_INLINE_CACHE.at >= CHAT_INLINE_TTL) {
-    try { const cfg = await getCfg(env); flag = cfg.chat_inline_enabled !== false; } catch (e) { flag = true; }
+    try { flag = chatInlineSettingEnabled(await getCfg(env)); } catch (e) { flag = false; }
     CHAT_INLINE_CACHE = { at: Date.now(), enabled: flag };
   }
-  // منوی چنددکمه‌ای پایین چت حذف شده است، پس منوی دکمه‌ای داخل چت در هر دو حالت
-  // لازم است؛ در غیر این صورت مشتریِ حالت کلاسیک هیچ راهی برای رفتن به بخش‌ها ندارد.
   return flag;
 }
-function resetChatInlineCache() { CHAT_INLINE_CACHE = { at: 0, enabled: true }; }
+function resetChatInlineCache() { CHAT_INLINE_CACHE = { at: 0, enabled: false }; }
 
 async function telegramExtra(env, extra, chatId) {
   const safe = Object.assign({}, extra || {});
@@ -3288,18 +3287,18 @@ async function telegramExtra(env, extra, chatId) {
     safe.reply_markup = await mainBotKeyboard(env);
   }
   const markup = safe.reply_markup;
-  // مارک‌آپ منوی چت خودمان با این نشانه از فیلتر حالت کلاسیک رد می‌شود.
   const keepInline = !!(extra && extra.__keep_inline);
   if (extra && '__keep_inline' in safe) delete safe.__keep_inline;
   if (chatId != null && !isAdminChat(env, chatId)) {
     const inlineOn = await chatInlineEnabled(env);
     // در حالت اپ‌محور و با دکمه‌های روشن، مارک‌آپ همان‌طور که ساخته شده می‌رود (رفتار قبلی).
     // در حالت کلاسیک فقط منوی چت مجاز است تا بقیهٔ پیام‌ها مثل قبل بدون دکمهٔ شیشه‌ای بمانند.
-    if (!inlineOn || !miniAppOnlyMode(env)) {
-      const keepsReplyKeyboard = markup && (Array.isArray(markup.keyboard) || isPhoneRequestMarkup(markup) || isJoinGateMarkup(markup));
-      if (markup && Array.isArray(markup.inline_keyboard) && !keepsReplyKeyboard && !keepInline) delete safe.reply_markup;
-      if (!inlineOn && miniAppOnlyMode(env) && !isAllowedMiniAppOnlyMarkup(safe.reply_markup)) delete safe.reply_markup;
-    }
+    const keepsReplyKeyboard = markup && (Array.isArray(markup.keyboard) || isPhoneRequestMarkup(markup) || isJoinGateMarkup(markup));
+    // در حالت کلاسیک یا وقتی مدیر inlineها را خاموش کرده، همهٔ دکمه‌های داخل پیام
+    // حذف می‌شوند؛ کیبورد پایین، درخواست شماره و قفل عضویت دست‌نخورده می‌مانند.
+    if (markup && Array.isArray(markup.inline_keyboard) && !keepsReplyKeyboard
+      && (!inlineOn || (!miniAppOnlyMode(env) && !keepInline))) delete safe.reply_markup;
+    if (!inlineOn && miniAppOnlyMode(env) && !isAllowedMiniAppOnlyMarkup(safe.reply_markup)) delete safe.reply_markup;
   }
   // نشانه داخلی است و نباید در درخواست تلگرام برود.
   delete safe.__main_kb;
@@ -3655,7 +3654,7 @@ const CHAT_BTN_CATALOG = [
   { id: 'buy',     icon: '🛍', label: 'خرید اشتراک',    fallback: true },
   { id: 'subs',    icon: '📦', label: 'اشتراک‌های من',   fallback: true },
   { id: 'wallet',  icon: '💰', label: 'کیف پول و شارژ',  fallback: true },
-  { id: 'orders',  icon: '🧾', label: 'سفارش‌های من',    fallback: true },
+  { id: 'orders',  icon: '🧾', label: 'تاریخچه خرید اشتراک', fallback: true },
   { id: 'free',    icon: '🎁', label: 'اشتراک رایگان',   fallback: true },
   { id: 'freesubs', icon: '🎫', label: 'اشتراک‌های رایگان من', fallback: true },
   { id: 'agent',   icon: '🤝', label: 'دریافت نمایندگی', fallback: true },
@@ -3686,7 +3685,8 @@ function cleanChatBtnLabel(value) {
 
 function normalizeChatBtnCfg(raw) {
   const known = new Set(CHAT_BTN_CATALOG.map((a) => a.id));
-  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) && Number(raw.v) === 1;
+  const version = raw && typeof raw === 'object' && !Array.isArray(raw) ? Number(raw.v) : 0;
+  const stored = version === 1 || version === 2;
   let order = [];
   if (stored && Array.isArray(raw.order)) {
     for (const id of raw.order) if (known.has(String(id)) && !order.includes(String(id))) order.push(String(id));
@@ -3694,6 +3694,9 @@ function normalizeChatBtnCfg(raw) {
     order = defaultChatBtnOrder();
   }
   if (!order.length) order = defaultChatBtnOrder();
+  // اصلاح مهاجرت: برخی KVهای قدیمی دکمهٔ تاریخچهٔ اشتراک را در order ندارند.
+  // فقط در قالب قدیمی v1 اضافه می‌شود؛ تنظیمات جدید/انتخاب‌های مدیر دست‌نخورده می‌مانند.
+  if (version === 1 && !order.includes('orders') && !(Array.isArray(raw.off) && raw.off.includes('orders'))) order.push('orders');
   const off = [];
   if (stored && Array.isArray(raw.off)) {
     for (const id of raw.off) if (order.includes(String(id)) && !off.includes(String(id))) off.push(String(id));
@@ -3705,7 +3708,7 @@ function normalizeChatBtnCfg(raw) {
       if (known.has(id) && clean) labels[id] = clean;
     }
   }
-  return { v: 1, order: order.slice(0, CHAT_BTN_LIMIT), off: off.filter((id) => order.includes(id)), labels: labels };
+  return { v: 2, order: order.slice(0, CHAT_BTN_LIMIT), off: off.filter((id) => order.includes(id)), labels: labels };
 }
 
 function chatBtnText(defn, cfg) {
@@ -3740,7 +3743,7 @@ function resetChatButtonCache() { CHAT_BTN_CACHE = { at: 0, cfg: null, enabled: 
 
 async function saveChatButtons(env, patch) {
   const current = normalizeChatBtnCfg(await kvGet(env, CHAT_BTN_KV, null));
-  const next = normalizeChatBtnCfg(Object.assign({ v: 1 }, current, patch || {}));
+  const next = normalizeChatBtnCfg(Object.assign({ v: 2 }, current, patch || {}, { v: 2 }));
   await kvPut(env, CHAT_BTN_KV, next);
   resetChatButtonCache();
   return chatButtons(env, true);
@@ -3755,6 +3758,8 @@ async function resolveChatButton(env, text) {
   for (const btn of cache.enabled) {
     const defn = chatBtnDef(btn.id);
     if (defn && botButtonKey(defn.label) === key) return btn.id;
+    // برچسب قبلی پس از تغییر به «تاریخچه خرید اشتراک» همچنان کار کند.
+    if (btn.id === 'orders' && ['سفارش‌های من', 'تاریخچهٔ خرید'].includes(key)) return btn.id;
   }
   return '';
 }
@@ -3936,7 +3941,7 @@ async function msg(env, chat_id, text, extra) {
 async function editMsg(env, chat_id, message_id, text, extra) {
   try {
     const safeExtra = await telegramExtra(env, extra, chat_id);
-    if (miniAppOnlyMode(env) && !isAdminChat(env, chat_id) && !(await chatInlineEnabled(env)) && !(extra && (extra.__main_kb || extra.__keep_inline))) safeExtra.reply_markup = { inline_keyboard: [] };
+    if (!isAdminChat(env, chat_id) && !(await chatInlineEnabled(env))) safeExtra.reply_markup = { inline_keyboard: [] };
     await tg(env, 'editMessageText', Object.assign({
       chat_id: chat_id, message_id: message_id, text: text,
       parse_mode: 'HTML', disable_web_page_preview: true
@@ -3956,7 +3961,7 @@ async function editMsg(env, chat_id, message_id, text, extra) {
 async function updateAdminOrderMessage(env, source, text, extra) {
   if (!source || !source.chat || !source.message_id) return false;
   const safeExtra = await telegramExtra(env, extra, source.chat.id);
-  if (miniAppOnlyMode(env) && !isAdminChat(env, source.chat.id) && !(await chatInlineEnabled(env))) safeExtra.reply_markup = { inline_keyboard: [] };
+  if (!isAdminChat(env, source.chat.id) && !(await chatInlineEnabled(env))) safeExtra.reply_markup = { inline_keyboard: [] };
   const params = Object.assign({ chat_id: source.chat.id, message_id: source.message_id, parse_mode: 'HTML' }, safeExtra);
   const isMedia = !!(source.photo || source.document || source.video || source.animation || source.audio || source.voice);
   try {
@@ -4680,7 +4685,7 @@ async function showHome(env, chatId, u, messageId, origin, allowWebApp) {
   const cfg = await getCfg(env);
   const text = '✨ <b>تیزنت VPN | TiznetVPN</b>\n' + esc(cfg.welcome) +
     '\n\n💰 موجودی کیف پول: <b>' + fmtToman(u.balance) + '</b>' +
-    '\n\n📱 برای دیدن همهٔ بخش‌ها دکمهٔ ☰ کنار کادر پیام را بزنید؛ «📱 ورود به اپ» پایین چت هم اپ را باز می‌کند.';
+    '\n\n📱 از دکمه‌های کیبورد پایین چت برای رفتن به بخش‌ها استفاده کنید؛ «📱 ورود به اپ» هم لینک ورود به اپ را می‌فرستد.';
   const kb = mainBotReplyMarkup();
   if (messageId) { await editMsg(env, chatId, messageId, text, kb); return; }
   await msg(env, chatId, text, kb);
@@ -4723,18 +4728,18 @@ async function showMiniAppOnlyStart(env, chatId, origin) {
   await msg(env, chatId,
     '👋 خوش آمدید.\n' +
     '🛍 خرید کامل (پلن، کد تخفیف، کیف پول و کارت‌به‌کارت) داخل همین چت هم انجام می‌شود.\n' +
-    '🧩 همهٔ بخش‌ها در «منوی دکمه‌ای» پیام بعدی است؛ با یک لمس باز می‌شوند.\n' +
-    '📱 برای ورود به اپ: دکمهٔ «ورود به اپ» پایین چت را بزنید و بعد «🚀 ورود به اپ» را لمس کنید؛ یا دکمهٔ ☰ کنار کادر پیام.', mainBotReplyMarkup());
-  // منوی دکمه‌ای در پیام جدا می‌آید چون تلگرام در یک پیام یا کیبورد پایین را می‌پذیرد یا دکمهٔ شیشه‌ای.
-  if (await chatInlineEnabled(env)) { try { await sendChatInlineMenu(env, chatId, null); } catch (e) {} }
+    '⌨️ بخش‌های خرید، اشتراک، کیف پول، سفارش‌ها و پشتیبانی از کیبورد پایین چت در دسترس‌اند.\n' +
+    '📱 برای ورود به اپ، دکمهٔ «ورود به اپ» پایین چت را بزنید و لینک نمایش‌داده‌شده را باز کنید.', mainBotReplyMarkup());
 }
 
 async function sendMiniAppEntry(env, chatId, origin, caption) {
   const appUrl = miniAppUrl(env, origin);
+  const inlineAllowed = await chatInlineEnabled(env);
   const text = (caption || 'ورود به اپ فروش تیزنت') +
     (appUrl
-      ? '\n\n👇 دکمهٔ «🚀 ورود به اپ» را بزنید؛ همین دکمه با حساب تلگرام خودتان وارد اپ می‌شود.' +
-        '\nدکمهٔ ☰ کنار کادر پیام هم همان اپ را باز می‌کند.'
+      ? inlineAllowed
+        ? '\n\n👇 دکمهٔ «🚀 ورود به اپ» را بزنید؛ همین دکمه با حساب تلگرام خودتان وارد اپ می‌شود.'
+        : '\n\n🔗 <a href="' + esc(appUrl) + '">باز کردن اپ فروش تیزنت</a>'
       : '\n\n⚠️ آدرس اپ روی سرور تنظیم نشده است؛ با پشتیبانی تماس بگیرید.');
   // ۱) زدن آیکن اپ، کیبورد پایین چت را با همان بخش‌های منوی داخل چت فعال می‌کند.
   //    (یک پیام یا کیبورد پایین را می‌پذیرد یا دکمهٔ شیشه‌ای؛ پس در دو پیام می‌آید.)
@@ -4744,8 +4749,8 @@ async function sendMiniAppEntry(env, chatId, origin, caption) {
       'همان فهرست منوی داخل چت: خرید، اشتراک‌ها، کیف پول، سفارش‌ها، رایگان‌ها، نمایندگی، پشتیبانی، راهنما، دانلود، حساب و دعوت دوستان.',
       mainBotReplyMarkup());
   } catch (e) {}
-  // ۲) دکمهٔ شیشه‌ای ورود به اپ؛ فقط این نوع دکمه initData می‌گیرد.
-  await msg(env, chatId, text, appEntryMarkup(appUrl));
+  // وقتی دکمه‌های داخل پیام خاموش‌اند، به‌جای inline web_app لینک معمولی می‌دهیم.
+  await msg(env, chatId, text, inlineAllowed ? appEntryMarkup(appUrl) : undefined);
 }
 
 function miniOnlyFreeError(error) {
@@ -4897,7 +4902,7 @@ function chatPurchaseDeliveryKb(sid) {
   const subscriptionId = String(sid || '');
   const rows = [];
   if (subscriptionId) rows.push([BTN('📦 نمایش اکانت خریداری‌شده', 'sub:' + subscriptionId)]);
-  rows.push([BTN('🧾 تاریخچهٔ خرید', 'menu:orders'), BTN('📦 همهٔ اشتراک‌ها', 'menu:subs')]);
+  rows.push([BTN('🧾 تاریخچه خرید اشتراک', 'menu:orders'), BTN('📦 همهٔ اشتراک‌ها', 'menu:subs')]);
   rows.push([BTN('📖 راهنما', 'help'), BTN('📥 دانلود اپ‌ها', 'apps')]);
   return chatMenuKB(rows);
 }
@@ -7547,7 +7552,7 @@ async function adminSettings(env, chatId, messageId) {
   const cfg = await getCfg(env);
   const manualOn = cfg.card_manual_enabled !== false;
   const autoOn = cfg.card_auto_enabled === true;
-  const inlineOn = cfg.chat_inline_enabled !== false;
+  const inlineOn = chatInlineSettingEnabled(cfg);
   const secret = await resolveShetabSecret(env);
   const hasSecret = !!secret;
   const hasCard = !!cfg.card_number;
@@ -8578,7 +8583,7 @@ async function onCallback(env, q, origin) {
   }
   if (data === 's_kb_reset') {
     if (!await needAdmin()) return;
-    await kvPut(env, CHAT_BTN_KV, { v: 1, order: defaultChatBtnOrder(), off: [], labels: {} });
+    await kvPut(env, CHAT_BTN_KV, { v: 2, order: defaultChatBtnOrder(), off: [], labels: {} });
     resetChatButtonCache();
     await chatButtons(env, true);
     await ansCb(env, q.id, 'پیش‌فرض برگشت.');
@@ -8951,7 +8956,8 @@ async function onCallback(env, q, origin) {
   if (data === 's_inline') {
     if (!await needAdmin()) return;
     const cfg = await getCfg(env);
-    cfg.chat_inline_enabled = cfg.chat_inline_enabled === false;
+    cfg.chat_inline_enabled = !chatInlineSettingEnabled(cfg);
+    cfg.chat_inline_user_set = true;
     await saveCfg(env, cfg);
     resetChatInlineCache();
     await ansCb(env, q.id, cfg.chat_inline_enabled ? '🧩 دکمه‌های شیشه‌ای روشن شد.' : '⛔ دکمه‌های شیشه‌ای خاموش شد.');
@@ -12234,7 +12240,7 @@ function miniAppAdminSettingsView(cfg, env, secretReady) {
       retention_paid_delete: cfg.retention_paid_delete !== false,
       retention_paid_grace_days: retentionConfig(cfg).grace_days,
       // دکمه‌های شیشه‌ای چت: برای مشتریانی که مینی‌اپ باز نمی‌شود
-      chat_inline_enabled: cfg.chat_inline_enabled !== false
+      chat_inline_enabled: chatInlineSettingEnabled(cfg)
     },
     protected: ['BOT_TOKEN', 'BACKUP_BOT_TOKEN', 'WEBHOOK_SECRET', 'SHETAB_API_SECRET', 'ADMIN_IDS', 'Cloudflare bindings']
   };
@@ -12283,6 +12289,7 @@ async function miniAppAdminUpdateSettings(env, body) {
   if (has('chat_inline_enabled')) {
     if (typeof data.chat_inline_enabled !== 'boolean') return { data: { ok: false, error: 'invalid_chat_inline_enabled' }, status: 400 };
     cfg.chat_inline_enabled = data.chat_inline_enabled;
+    cfg.chat_inline_user_set = true;
     resetChatInlineCache();
   }
   for (const key of ['card_manual_enabled', 'card_auto_enabled']) {

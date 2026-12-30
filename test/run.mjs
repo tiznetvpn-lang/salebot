@@ -25,7 +25,7 @@ if (!backupCronMatch || backupCronMatch[1] !== '0 */3 * * *') throw new Error('K
 if (!cronScriptSource.includes("'0 */3 * * *'")) throw new Error('زمان‌بندی scripts/run-cron.mjs با KV_BACKUP_CRON یکی نیست');
 if (!backupTimerUnit.includes('OnCalendar=*-*-* 00/3:00:00 UTC')) throw new Error('systemd timer بکاپ باید هر ۳ ساعت اجرا شود');
 if (!workerSource.includes('KV_BACKUP_MIN_INTERVAL_MS') || workerSource.includes('11 * 60 * 60 * 1000')) throw new Error('فاصلهٔ ایمنی بکاپ با بازهٔ ۳ ساعته هماهنگ نیست');
-src = src.replace('export default APP;', 'globalThis.APP = APP; globalThis.__subscriptionQrPng = subscriptionQrPng; globalThis.__createKvBackupFile = createKvBackupFile; globalThis.__adminNotifyOrder = adminNotifyOrder; globalThis.__applyCommission = applyCommission; globalThis.__hCreateUser = hCreateUser; globalThis.__normalizePhone = normalizePhone; globalThis.__isJoinGateMarkup = isJoinGateMarkup; globalThis.__isPhoneRequestMarkup = isPhoneRequestMarkup; globalThis.__isAppEntryMarkup = isAppEntryMarkup; globalThis.__stripReplyKeyboardWebApps = stripReplyKeyboardWebApps; globalThis.__appEntryMarkup = appEntryMarkup; globalThis.__isWizardMarkup = isWizardMarkup; globalThis.__paymentMethodFa = paymentMethodFa; globalThis.__orderPaymentLine = orderPaymentLine; globalThis.__chatWizardCallback = chatWizardCallback; globalThis.__resetChatInlineCache = resetChatInlineCache; globalThis.__isMainKeyboardMarkup = isMainKeyboardMarkup; globalThis.__mainBotKeyboard = mainBotKeyboard; globalThis.__withoutWebAppButtons = withoutWebAppButtons; globalThis.__mainBotReplyMarkup = mainBotReplyMarkup; globalThis.__accessGate = accessGate; globalThis.__DEFAULT_SETTINGS = DEFAULT_SETTINGS; globalThis.__btnSlotFor = btnSlotFor; globalThis.__decorateMarkup = decorateMarkup; globalThis.__btnStyleFor = btnStyleFor; globalThis.__resetBtnUI = () => { BTN_UI_CACHE = { at: 0, colors: true, icons: {} }; }; globalThis.__btnUI = btnUI; globalThis.__resetChatButtons = () => { resetChatButtonCache(); }; globalThis.__chatButtons = chatButtons; globalThis.__retentionSweep = retentionSweep; globalThis.__shetabMakeTestOrder = shetabMakeTestOrder; globalThis.__shetabDropTestOrder = shetabDropTestOrder; globalThis.__retentionConfig = retentionConfig; globalThis.__saveSub = saveSub; globalThis.__saveCfg = saveCfg; globalThis.__getCfg = getCfg; globalThis.__getAgent = getAgent;');
+src = src.replace('export default APP;', 'globalThis.APP = APP; globalThis.__subscriptionQrPng = subscriptionQrPng; globalThis.__createKvBackupFile = createKvBackupFile; globalThis.__adminNotifyOrder = adminNotifyOrder; globalThis.__applyCommission = applyCommission; globalThis.__hCreateUser = hCreateUser; globalThis.__normalizePhone = normalizePhone; globalThis.__isJoinGateMarkup = isJoinGateMarkup; globalThis.__isPhoneRequestMarkup = isPhoneRequestMarkup; globalThis.__isAppEntryMarkup = isAppEntryMarkup; globalThis.__stripReplyKeyboardWebApps = stripReplyKeyboardWebApps; globalThis.__appEntryMarkup = appEntryMarkup; globalThis.__isWizardMarkup = isWizardMarkup; globalThis.__paymentMethodFa = paymentMethodFa; globalThis.__orderPaymentLine = orderPaymentLine; globalThis.__chatWizardCallback = chatWizardCallback; globalThis.__resetChatInlineCache = resetChatInlineCache; globalThis.__isMainKeyboardMarkup = isMainKeyboardMarkup; globalThis.__mainBotKeyboard = mainBotKeyboard; globalThis.__withoutWebAppButtons = withoutWebAppButtons; globalThis.__mainBotReplyMarkup = mainBotReplyMarkup; globalThis.__accessGate = accessGate; globalThis.__DEFAULT_SETTINGS = DEFAULT_SETTINGS; globalThis.__btnSlotFor = btnSlotFor; globalThis.__decorateMarkup = decorateMarkup; globalThis.__btnStyleFor = btnStyleFor; globalThis.__resetBtnUI = () => { BTN_UI_CACHE = { at: 0, colors: true, icons: {} }; }; globalThis.__btnUI = btnUI; globalThis.__resetChatButtons = () => { resetChatButtonCache(); }; globalThis.__chatButtons = chatButtons; globalThis.__normalizeChatBtnCfg = normalizeChatBtnCfg; globalThis.__retentionSweep = retentionSweep; globalThis.__shetabMakeTestOrder = shetabMakeTestOrder; globalThis.__shetabDropTestOrder = shetabDropTestOrder; globalThis.__retentionConfig = retentionConfig; globalThis.__saveSub = saveSub; globalThis.__saveCfg = saveCfg; globalThis.__getCfg = getCfg; globalThis.__getAgent = getAgent;');
 // eslint-disable-next-line no-eval
 eval(src);
 const APP = globalThis.APP;
@@ -191,6 +191,7 @@ globalThis.fetch = async (url, init = {}) => {
 
 const kv = new MockKV();
 const env = { BOT_TOKEN: 'TEST', ADMIN_IDS: '999', WEBHOOK_SECRET: 's3cret', SHETAB_API_SECRET: 'shetab-test-secret', MINIAPP_ONLY_MODE: 'false', DB: kv, ASSETS: { fetch: async (request) => new URL(request.url).pathname === '/miniapp.html' ? new Response('<!doctype html><title>TiznetVPN Mini App</title>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : new Response('not found', { status: 404 }) } };
+await kv.put('cfg', JSON.stringify({ chat_inline_enabled: true, chat_inline_user_set: true }));
 const ADMIN = 999, U1 = 100, U2 = 101, U3 = 102, U4 = 103, U5 = 104, U6 = 105, U7 = 106, U8 = 107, U9 = 108, U10 = 109, U11 = 110, U12 = 111, U13 = 112;
 let qSeq = 1;
 
@@ -292,7 +293,7 @@ async function restoreRequest(targetEnv, initData, file, confirm = 'RESTORE') {
 
 // ================= تست‌ها =================
 // کیبورد پایین چت، همان فهرست منوی داخل چت است: دکمهٔ اپ + دوازده بخش + بازگشت به خانه.
-const MAIN_KB_SECTIONS = ['🛍 خرید اشتراک', '📦 اشتراک‌های من', '💰 کیف پول و شارژ', '🧾 سفارش‌های من', '🎁 اشتراک رایگان', '🎫 اشتراک‌های رایگان من', '🤝 دریافت نمایندگی', '🎧 پشتیبانی', '📘 راهنما', '📥 دانلود اپ‌ها', '🪪 اطلاعات حساب', '🎉 دعوت دوستان'];
+const MAIN_KB_SECTIONS = ['🛍 خرید اشتراک', '📦 اشتراک‌های من', '💰 کیف پول و شارژ', '🧾 تاریخچه خرید اشتراک', '🎁 اشتراک رایگان', '🎫 اشتراک‌های رایگان من', '🤝 دریافت نمایندگی', '🎧 پشتیبانی', '📘 راهنما', '📥 دانلود اپ‌ها', '🪪 اطلاعات حساب', '🎉 دعوت دوستان'];
 const MAIN_KB_ALL = ['📱 ورود به اپ', ...MAIN_KB_SECTIONS, '🏠 منوی اصلی'];
 console.log('— TiznetVPN Shop Bot integration test —');
 const miniAppSource = fs.readFileSync(path.join(here, '..', 'public', 'miniapp.html'), 'utf8');
@@ -441,7 +442,7 @@ assert(homeMenuData.includes('menu:buy') && homeMenuData.includes('menu:wallet')
 const privateMenuButton = TG.find(x => x.method === 'setChatMenuButton' && String(x.params.chat_id) === String(U1));
 assert(privateMenuButton && privateMenuButton.params.menu_button.type === 'web_app' && privateMenuButton.params.menu_button.text === '☰' && privateMenuButton.params.menu_button.web_app.url === 'https://t.test/miniapp' && (await kvJson('u:' + U1)).miniapp_menu_set_version === 'tiznetvpn-menu-button-ubuntu-v3', 'دکمهٔ منو کنار کادر پیام دیگر واژهٔ «منوی» ندارد و فقط آیکن ☰ با آدرس مینی‌اپ تنظیم می‌شود');
 assert(!JSON.stringify(privateMenuButton.params.menu_button.text).match(/[\u0600-\u06FF]/), 'روی دکمهٔ منو هیچ حرف فارسی/واژه‌ای نوشته نمی‌شود');
-assert(String(homeMsg.params.text || '').includes('دکمهٔ ☰ کنار کادر پیام'), 'پیام خانه کاربر را به دکمهٔ ☰ کنار کادر پیام راهنمایی می‌کند');
+assert(String(homeMsg.params.text || '').includes('دکمه‌های کیبورد پایین چت'), 'پیام خانه کاربر راهبری از کیبورد پایین چت را پیشنهاد می‌کند');
 await upd({ callback_query: { id: 'q' + (qSeq++), from: { id: U7, first_name: 'GroupUser' }, message: { message_id: 77, chat: { id: -10001, type: 'group' } }, data: 'home' } });
 const groupHome = TG.filter(x => x.method === 'editMessageText' && String(x.params.chat_id) === '-10001').at(-1);
 const groupMarkup = groupHome && groupHome.params.reply_markup && groupHome.params.reply_markup.inline_keyboard || [];
@@ -480,7 +481,7 @@ assert((emojiBuyText.includes('خرید اشتراک از داخل چت') || emo
   'دکمه‌های ایموجی‌دار ربات کار می‌کنند و متن بدون ایموجی هم پشتیبانی می‌شود؛ خرید به‌جای «وارد اپ» داخل چت شروع می‌شود');
 const exactRobotButtons = MAIN_KB_ALL;
 const replyTexts = miniOnlyKeyboardMessage?.params.reply_markup?.keyboard?.flat().map(x => x.text) || [];
-assert(miniOnlyEntry && miniOnlyEntry.params.text.includes('دکمهٔ ☰') && !miniOnlyEntry.params.reply_markup?.inline_keyboard && miniOnlyKeyboardMessage?.params.reply_markup?.keyboard && JSON.stringify(replyTexts) === JSON.stringify(exactRobotButtons), '/start در Mini App-only کیبورد کامل بخش‌ها را (اپ + دوازده بخش + منوی اصلی) می‌فرستد و دکمهٔ شیشه‌ای داخل همان پیام ندارد');
+assert(miniOnlyEntry && miniOnlyEntry.params.text.includes('کیبورد پایین چت') && !miniOnlyEntry.params.reply_markup?.inline_keyboard && miniOnlyKeyboardMessage?.params.reply_markup?.keyboard && JSON.stringify(replyTexts) === JSON.stringify(exactRobotButtons), '/start در Mini App-only کیبورد کامل بخش‌ها را می‌فرستد و منوی شیشه‌ای داخل پیام ندارد');
 assert(miniOnlyMenu && miniOnlyMenu.params.menu_button.text === '☰' && miniOnlyCommands && miniOnlyCommands.params.commands.length === 1 && miniOnlyCommands.params.commands[0].command === 'start', 'در حالت Mini App-only دکمهٔ کنار کادر پیام «منوی» است و فهرست دستورها به /start محدود می‌شود');
 assert((await kvJson('u:' + U5)).referred_by === U1, 'خاموش‌بودن منوی legacy انتساب لینک معرف را حفظ می‌کند');
 await sendText(U4, '/start ref_' + u1a.ref_code);
@@ -2025,7 +2026,7 @@ const chatPanelUser = chatSubRecord ? hUsers.get(chatSubRecord.uuid) : null;
 assert(chatPanelUser && chatPanelUser.name === String(CHATU),
   'نام اکانت ساخته‌شده در پنل دقیقاً آیدی عددی تلگرام است (بدون پیشوند و پسوند)');
 assert(workerSource.includes("BTN('📦 نمایش اکانت خریداری‌شده', 'sub:' + subscriptionId)")
-  && workerSource.includes("BTN('🧾 تاریخچهٔ خرید', 'menu:orders')")
+  && workerSource.includes("BTN('🧾 تاریخچه خرید اشتراک', 'menu:orders')")
   && workerSource.includes('chatPurchaseDeliveryKb(sid)'),
   'پیام تحویل خرید دکمهٔ مستقیم نمایش اشتراک خریداری‌شده و تاریخچهٔ خرید را دارد');
 await press(CHATU, 'menu:orders');
@@ -2080,7 +2081,7 @@ assert(walletChatInit.status === 200 && chatWalletBalance === Number(purchasable
 const chatUserAfterWallet = await kvJson('u:' + CHATU2);
 assert(Array.isArray(chatUserAfterWallet.subs) && chatUserAfterWallet.subs.length === 1,
   'چت: خرید کیف‌پولی اشتراک را همان‌جا می‌سازد و در حساب ثبت می‌کند');
-await sendText(CHATU2, '🧾 سفارش‌های من');
+await sendText(CHATU2, '🧾 تاریخچه خرید اشتراک');
 assert(String(lastMsgTo(CHATU2).params.text || '').includes('سفارش‌های من') && String(lastMsgTo(CHATU2).params.text || '').includes('یکی از دکمه‌های زیر را بزنید')
   && lookupButtons(lastMsgTo(CHATU2)).some((b) => String(b.callback_data || '').startsWith('wz:o:')),
   'چت: فهرست سفارش‌ها با وضعیت و دکمهٔ شیشه‌ای برای دیدن جزئیات نمایش داده می‌شود');
@@ -2203,14 +2204,15 @@ assert(globalThis.__isWizardMarkup({ inline_keyboard: [[{ text: '📦 پلن', c
 await sendText(WIZU, '🛍 خرید اشتراک');
 const offWizMsg = lastUiMsg(WIZU);
 assert(String(offWizMsg.params.text || '').includes('لوکیشن را انتخاب کنید')
-  && lookupButtons(offWizMsg).some((b) => String(b.callback_data || '').startsWith('wz:p:')),
-  'چت: با خاموش‌بودن دکمه‌های شیشه‌ای و در حالت فقط‌اپ، دکمه‌های انتخاب پلن هنوز فرستاده می‌شوند');
+  && !offWizMsg.params.reply_markup?.inline_keyboard,
+  'چت: با خاموش‌بودن دکمه‌های شیشه‌ای، مراحل خرید بدون نمایش دکمهٔ داخل پیام باقی می‌مانند');
 const beforeOffPress = String(lastUiMsg(WIZU).params.text || '');
 await press(WIZU, 'wz:p:' + String(purchasable.panel_id));
 assert(String(lastUiMsg(WIZU).params.text || '').includes('پلن را انتخاب کنید') && beforeOffPress !== String(lastUiMsg(WIZU).params.text || ''),
   'چت: با خاموش‌بودن دکمه‌های شیشه‌ای، زدن دکمهٔ لوکیشن هم پاسخ می‌گیرد (خرید داخل چت قطع نمی‌شود)');
 await press(WIZU, 'wz:x');
 await kv.put('cfg', Object.assign({}, cfgBeforeWiz, { chat_inline_enabled: inlineBeforeWiz === undefined ? true : inlineBeforeWiz }));
+globalThis.__resetChatInlineCache();
 globalThis.__resetChatInlineCache();
 // کارت‌به‌کارت خودکار از داخل چت + تأیید با پیامک بانک
 const cfgAutoChat = await kvJson('cfg') || {};
@@ -2995,14 +2997,21 @@ function lastInlineMsg(tgid) {
   return f[f.length - 1];
 }
 function menuTexts(tgid) {
-  const rows = lastInlineMsg(tgid)?.params.reply_markup?.inline_keyboard || [];
-  return rows.flat().map((b) => String(b.text || ''));
+  const inline = lastInlineMsg(tgid);
+  const keyboardMessage = lastKeyboardMsg(tgid);
+  if (inline && (!keyboardMessage || TG.indexOf(inline) > TG.indexOf(keyboardMessage))) {
+    return (inline.params.reply_markup.inline_keyboard || []).flat().map((b) => String(b.text || ''));
+  }
+  const keyboard = keyboardMessage?.params.reply_markup?.keyboard || [];
+  return keyboard.flat().map((b) => String(b.text || '')).filter((text) => text !== '📱 ورود به اپ' && text !== '🏠 منوی اصلی');
 }
 function kbTexts(msg) {
   const kb = msg && msg.params && msg.params.reply_markup && msg.params.reply_markup.keyboard;
   return Array.isArray(kb) ? kb.flat().map(x => x.text) : [];
 }
-const DEFAULT_KB = ['🛍 خرید اشتراک', '📦 اشتراک‌های من', '💰 کیف پول و شارژ', '🧾 سفارش‌های من', '🎁 اشتراک رایگان', '🎫 اشتراک‌های رایگان من', '🤝 دریافت نمایندگی', '🎧 پشتیبانی', '📘 راهنما', '📥 دانلود اپ‌ها', '🪪 اطلاعات حساب', '🎉 دعوت دوستان'];
+const legacyChatButtons = globalThis.__normalizeChatBtnCfg({ v: 1, order: ['buy', 'subs', 'wallet'] });
+assert(legacyChatButtons.order.includes('orders'), 'فهرست دکمه‌های ذخیره‌شدهٔ قدیمی به‌صورت خودکار دکمهٔ تاریخچه خرید اشتراک را می‌گیرد');
+const DEFAULT_KB = ['🛍 خرید اشتراک', '📦 اشتراک‌های من', '💰 کیف پول و شارژ', '🧾 تاریخچه خرید اشتراک', '🎁 اشتراک رایگان', '🎫 اشتراک‌های رایگان من', '🤝 دریافت نمایندگی', '🎧 پشتیبانی', '📘 راهنما', '📥 دانلود اپ‌ها', '🪪 اطلاعات حساب', '🎉 دعوت دوستان'];
 
 await press(ADMIN, 's_kb');
 assert(panelMsg(ADMIN).params.text.includes('دکمه‌های منوی چت') && lookupButtons(panelMsg(ADMIN)).filter(b => String(b.callback_data).startsWith('s_kb_it:')).length === 12, 'پنل «دکمه‌های منوی چت» در تنظیمات ادمین باز می‌شود و دوازده دکمهٔ فعلی را نشان می‌دهد');
@@ -3039,7 +3048,7 @@ assert(homeTapMsg && String(homeTapMsg.params.text || '').includes('تیزنت V
 
 await press(ADMIN, 's_kb_tog:support');
 await sendText(U12, '/start');
-assert(menuTexts(U12).length === 12 && !menuTexts(U12).includes('🎧 پشتیبانی'), 'خاموش‌کردن دکمه آن را از منوی چت برمی‌دارد');
+assert(menuTexts(U12).length === 11 && !menuTexts(U12).includes('🎧 پشتیبانی'), 'خاموش‌کردن دکمه آن را از کیبورد چت برمی‌دارد');
 await sendText(U12, 'پشتیبانی');
 assert(lastMsgTo(U12).params.text.includes('منوی دکمه‌ای'), 'دکمهٔ خاموش دیگر مسیری را اجرا نمی‌کند');
 
@@ -3065,7 +3074,7 @@ assert(lookWithChat.json.buttons && lookWithChat.json.buttons.chat && lookWithCh
 const appChatSave = await miniApi('/api/miniapp/admin/buttons', chatAdmin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat: { order: ['buy', 'subs', 'wallet'], off: ['wallet'], labels: { subs: 'بسته‌های من' } } }) });
 assert(appChatSave.status === 200 && appChatSave.json.chat.items.length === 3 && appChatSave.json.chat.items.find(i => i.id === 'subs').custom === 'بسته‌های من', 'مدیر از مینی‌اپ ترتیب، نام و خاموش‌بودن دکمه‌ها را ذخیره می‌کند');
 await sendText(U12, '/start');
-assert(JSON.stringify(menuTexts(U12)) === JSON.stringify(['🛍 خرید اشتراک', '📦 بسته‌های من', '🔄 تازه‌سازی منو']), 'تغییر مینی‌اپ همان لحظه روی منوی چت اعمال می‌شود');
+assert(JSON.stringify(menuTexts(U12)) === JSON.stringify(['🛍 خرید اشتراک', '📦 بسته‌های من']), 'تغییر مینی‌اپ همان لحظه روی کیبورد پایین چت اعمال می‌شود و دکمهٔ خاموش نمایش داده نمی‌شود');
 const allOff = await miniApi('/api/miniapp/admin/buttons', chatAdmin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat: { order: ['buy'], off: ['buy'] } }) });
 assert(allOff.status === 400 && allOff.json.error === 'all_buttons_off', 'خاموش‌کردن همهٔ دکمه‌ها از مینی‌اپ رد می‌شود');
 const allButtons = await miniApi('/api/miniapp/admin/buttons', chatAdmin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat: { order: ['buy','subs','wallet','orders','free','freesubs','agent','support','help','apps','account','ref'] } }) });
@@ -3559,7 +3568,9 @@ const inlineStartAt = TG.length;
 await sendText(INLINE_USER, '/start');
 const inlineStartMsg = inlineMsgsFor(INLINE_USER, inlineStartAt).at(-1);
 const inlineStartData = inlineDataOf(inlineStartMsg);
-assert(inlineStartMsg && ['menu:buy', 'menu:subs', 'menu:wallet', 'menu:orders', 'menu:free', 'menu:agent', 'menu:support', 'menu:help', 'menu:apps', 'menu:account', 'menu:ref', 'menu:home'].every((d) => inlineStartData.includes(d)), 'در حالت اپ‌محور، /start یک منوی دکمه‌ای با همهٔ بخش‌ها (خرید، اشتراک‌ها، کیف پول، سفارش‌ها، پشتیبانی…) برای مشتری می‌فرستد');
+const inlineStartKeyboard = lastKeyboardMsg(INLINE_USER)?.params.reply_markup?.keyboard || [];
+assert((!inlineStartMsg || inlineStartData.length === 0) && inlineStartKeyboard.flat().some((b) => String(b.text).includes('تاریخچه خرید اشتراک')),
+  'در حالت اپ‌محور، بخش‌های اصلی از کیبورد پایین در دسترس‌اند و منوی inline نمایش داده نمی‌شود');
 
 const inlineBuyAt = TG.length;
 await press(INLINE_USER, 'menu:buy');
@@ -3616,13 +3627,13 @@ await press(INLINE_USER2, 'buy');
 const offCustomerInline = TG.slice(inlineOffPressAt).filter((x) => String(x.params.chat_id) === String(INLINE_USER2)
   && x.params.reply_markup && Array.isArray(x.params.reply_markup.inline_keyboard) && x.params.reply_markup.inline_keyboard.length);
 assert(offCustomerInline.length === 0 && lastAnyTextTo(INLINE_USER2).includes('وارد اپ'), 'با خاموش‌بودن کلید، callback قدیمی مثل قبل خنثی می‌ماند و کیبورد شیشه‌ای فرستاده نمی‌شود');
-// ورود به اپ مستقل از کلید «دکمه‌های شیشه‌ای» است؛ وگرنه کاربرِ بدون مینی‌اپ اصلاً راهی ندارد.
+// با خاموش‌بودن inline، ورود به اپ از لینک معمولی انجام می‌شود و دکمهٔ شیشه‌ای نمی‌آید.
 const entryWhenOffAt = TG.length;
 await sendText(INLINE_USER2, '📱 ورود به اپ');
 const entryWhenOff = TG.slice(entryWhenOffAt).filter((x) => x.method === 'sendMessage' && String(x.params.chat_id) === String(INLINE_USER2)).at(-1);
 const entryWhenOffButtons = lookupButtons(entryWhenOff);
-assert(entryWhenOffButtons.length === 1 && entryWhenOffButtons[0].web_app && entryWhenOffButtons[0].web_app.url === 'https://t.test/miniapp',
-  'حتی با خاموش‌بودن دکمه‌های شیشه‌ای، دکمهٔ «📱 ورود به اپ» یک دکمهٔ شیشه‌ای web_app با initData می‌فرستد');
+assert(entryWhenOff && String(entryWhenOff.params.text || '').includes('href="https://t.test/miniapp"') && entryWhenOffButtons.length === 0,
+  'با خاموش‌بودن دکمه‌های داخل پیام، دکمهٔ کیبورد ورود به اپ لینک قابل‌لمس می‌فرستد، نه inline button');
 await press(ADMIN, 's_inline');
 env.MINIAPP_ONLY_MODE = inlineModeBefore;
 assert((await kvJson('cfg')).chat_inline_enabled === true, 'روشن‌کردن دوبارهٔ دکمه‌های شیشه‌ای ذخیره می‌شود');
