@@ -1421,7 +1421,7 @@ assert(miniAppSource.indexOf('id="customerTabHome"') < miniAppSource.indexOf('cl
 assert(miniAppSource.includes('data-agent-list-toggle=') && miniAppSource.includes('غیرفعال‌کردن'), 'فهرست نمایندگان دکمهٔ مستقیم فعال/غیرفعال‌کردن با تأیید دارد');
 const tinyFontSizes=[...(miniAppSource.matchAll(/font-size:\s*([0-9.]+)px/g))].map(m=>Number(m[1])).filter(n=>n<10);
 assert(tinyFontSizes.length===0, 'هیچ متن رابطی با اندازهٔ کمتر از ۱۰ پیکسل باقی نمانده است');
-assert(workerSource.includes("const VERSION = '1.8.64-ubuntu26.66';"), 'شمارهٔ نسخهٔ سرور 1.8.64-ubuntu26.66 در وضعیت اتصال نمایش داده می‌شود');
+assert(workerSource.includes("const VERSION = '1.8.65';"), 'شمارهٔ نسخهٔ واحد سرور 1.8.65 در وضعیت اتصال نمایش داده می‌شود');
 assert(miniAppSource.includes('id="settingsEditorPanel"') && miniAppSource.includes('data-stab="look"') && miniAppSource.includes('function showSettingsGroup') && !miniAppSource.includes('settingCommission') && !miniAppSource.includes('settingMinWithdraw'), 'تنظیمات مینی‌اپ همچنان گروه‌بندی شده و کارت‌های «درصد کمیسیون» و «حداقل برداشت» حذف‌اند');
 const hueOfRgbWinter = (r, g, b) => {
   const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return 0;let h;
@@ -2081,6 +2081,26 @@ assert(walletChatInit.status === 200 && chatWalletBalance === Number(purchasable
 const chatUserAfterWallet = await kvJson('u:' + CHATU2);
 assert(Array.isArray(chatUserAfterWallet.subs) && chatUserAfterWallet.subs.length === 1,
   'چت: خرید کیف‌پولی اشتراک را همان‌جا می‌سازد و در حساب ثبت می‌کند');
+const walletHistoryInit = await signedInitData(CHATU2);
+const walletHistory = await miniApi('/api/miniapp/customer', walletHistoryInit);
+const walletSaleRow = (walletHistory.json.orders || []).find(row => row.type === 'buy');
+const walletSaleDetails = walletSaleRow ? await miniApi('/api/miniapp/orders/' + encodeURIComponent(walletSaleRow.id), walletHistoryInit) : null;
+assert(walletSaleDetails && walletSaleDetails.status === 200 && walletSaleDetails.json.order.status === 'approved'
+  && walletSaleDetails.json.delivery && walletSaleDetails.json.delivery.link.startsWith('https://')
+  && walletSaleDetails.json.order.plan_title && walletSaleDetails.json.order.panel_name,
+  'جزئیات خرید با کیف پول مشخصات سفارش و لینک امن اشتراک را برمی‌گرداند');
+const directWalletSubSid = String((chatUserAfterWallet.subs || [])[0] || '');
+const directWalletSub = directWalletSubSid ? await kvJson('s:' + directWalletSubSid) : null;
+const directWalletSaleId = 'wallet-history-detail-123456';
+if (directWalletSub) await env.DB.put('ledger:sale:' + directWalletSaleId, JSON.stringify({
+  id: directWalletSaleId, kind: 'sale', type: 'buy', tg_id: String(CHATU2), amount: 12345,
+  payment_method: 'wallet', panel_id: directWalletSub.panel_id, plan_id: directWalletSub.plan_id,
+  sub_sid: directWalletSubSid, occurred_at: Date.now()
+}));
+const directWalletSaleDetails = directWalletSub ? await miniApi('/api/miniapp/orders/' + directWalletSaleId, walletHistoryInit) : null;
+assert(directWalletSaleDetails && directWalletSaleDetails.status === 200 && directWalletSaleDetails.json.delivery
+  && directWalletSaleDetails.json.delivery.link.startsWith('https://'),
+  'سفارش خرید مستقیم با کیف پول از دفتر فروش هم به لینک اشتراک متصل می‌شود');
 await sendText(CHATU2, '🧾 تاریخچه خرید اشتراک');
 assert(String(lastMsgTo(CHATU2).params.text || '').includes('سفارش‌های من') && String(lastMsgTo(CHATU2).params.text || '').includes('یکی از دکمه‌های زیر را بزنید')
   && lookupButtons(lastMsgTo(CHATU2)).some((b) => String(b.callback_data || '').startsWith('wz:o:')),
@@ -3766,6 +3786,11 @@ assert(
   'تست‌های تحلیل پیامک قبل از ساخت APK در Actions اجرا می‌شوند');
 const androidVersionName = String((androidGradleProps.match(/tiznet\.versionName=([\w.]+)/) || [])[1] || '');
 assert(/^\d+\.\d+\.\d+$/.test(androidVersionName), 'versionName اپ اندروید سه‌بخشی است: ' + androidVersionName);
+
+assert(miniAppSource.includes('data-track-order="${esc(id)}">جزئیات')
+  && miniAppSource.includes("api('/api/miniapp/orders/'+encodeURIComponent(orderId))")
+  && miniAppSource.includes('subscriptionQrMarkup(delivery)'),
+  'هر ردیف سفارش دکمهٔ جزئیات دارد و پنجرهٔ جزئیات در صورت خرید اشتراک، لینک/QR را نشان می‌دهد');
 
 // ---------- افزودن روز گروهی مدیر ----------
 const bulkDaysAdminInit = await signedInitData(ADMIN);

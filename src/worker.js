@@ -2312,7 +2312,7 @@ var qrcode = function() {
 }));
 
 
-const VERSION = '1.8.64-ubuntu26.66';
+const VERSION = '1.8.65';
 const STATE_TTL = 1800; // ثانیه — انقضای وضعیت انتظار ورودی کاربر
 const SHETAB_AMOUNT_TTL = 30 * 86400; // رزرو مبلغ یکتا پس از سفارش/پرداخت
 const SHETAB_ORDER_TTL_MS = 45 * 60 * 1000;    // سفارش خودکار پرداخت‌نشده پس از این مدت آزاد می‌شود
@@ -11862,10 +11862,35 @@ async function miniAppOrderPayload(env, order) {
 }
 
 async function miniAppOrderStatus(env, user, orderId) {
-  const id = String(orderId || '').slice(0, 40);
+  const id = String(orderId || '').slice(0, 80);
   const order = id ? await getOrder(env, id) : null;
-  if (!order || String(order.tg_id) !== String(user.tg_id)) return { data: { ok: false, error: 'order_not_found' }, status: 404 };
-  return { data: await miniAppOrderPayload(env, order), status: 200 };
+  if (order && String(order.tg_id) === String(user.tg_id)) return { data: await miniAppOrderPayload(env, order), status: 200 };
+  // خرید/تمدید مستقیم با کیف پول سابقهٔ فروش دارد اما سفارش پرداختی جداگانه ندارد.
+  // برای همان ردیف تاریخچه، جزئیات و لینک اشتراک را از دفتر فروش برمی‌گردانیم.
+  const sale = id ? await kvGet(env, 'ledger:sale:' + id, null) : null;
+  if (!sale || sale.kind !== 'sale' || String(sale.tg_id) !== String(user.tg_id))
+    return { data: { ok: false, error: 'order_not_found' }, status: 404 };
+  const [plans, panels] = await Promise.all([getPlans(env), getPanels(env)]);
+  const plan = plans[String(sale.plan_id || '')] || {};
+  const panel = panels[String(sale.panel_id || '')] || {};
+  const sub = sale.sub_sid ? await getSub(env, String(sale.sub_sid)) : null;
+  const delivery = sub && String(sub.tg_id) === String(user.tg_id)
+    ? await miniAppSubscriptionDelivery(env, sub, plans, panels) : null;
+  const type = String(sale.type || 'buy');
+  return { data: {
+    ok: true, reused: false,
+    order: {
+      id: String(sale.order_id || sale.id || id), type: type,
+      type_label: miniAppTypeLabel(type, sale.upgrade_from_plan_id),
+      upgrade_from_plan_id: String(sale.upgrade_from_plan_id || ''), sub_sid: String(sale.sub_sid || ''),
+      status: 'approved', payment_method: String(sale.payment_method || 'wallet'), payment_status: 'paid',
+      amount: Number(sale.amount || 0), pay_amount: null, list_amount: Number(sale.amount || 0),
+      discount_amount: 0, discount_code: '', receipt_submitted: false,
+      plan_title: String(plan.title || sale.plan_name || ''), panel_name: String(panel.name || sale.panel_name || ''),
+      created_at: Number(sale.occurred_at || sale.created_at || 0), updated_at: Number(sale.occurred_at || sale.created_at || 0),
+      fulfillment_error: false
+    }, payment: null, delivery: delivery
+  }, status: 200 };
 }
 
 async function notifyMiniAppReceipt(env, order, photoFile, filename) {
