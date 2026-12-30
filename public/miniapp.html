@@ -3312,7 +3312,7 @@
     </section>
 
     <section class="page hidden" id="customersPage">
-      <div class="page-top"><button class="outline-btn" id="customersExport">ارسال گزارش مشتری‌ها به چت</button></div>
+      <div class="page-top"><div class="admin-actions"><button class="outline-btn" id="customerBulkAddDays" type="button">➕ افزودن روز به همهٔ اکانت‌ها</button><button class="outline-btn" id="customersExport">ارسال گزارش مشتری‌ها به چت</button></div></div>
 
       <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <article class="stat-card"><div class="stat-top"><span>کاربران ثبت‌شده</span><span class="stat-icon">◉</span></div><strong class="stat-value" id="customersTotalKpi">۰</strong><div class="stat-foot"><span>در فروشگاه</span><span class="trend">کل</span></div></article>
@@ -4254,6 +4254,11 @@
         chip.setAttribute('aria-pressed',on?'true':'false');
       });
     }
+    function openBulkAddDaysForm() {
+      if(!liveMode||!adminRole){toast('این ابزار فقط برای مدیر زنده در دسترس است.');return;}
+      prepareAdminModal('افزودن روز به همهٔ اکانت‌ها','مدت همهٔ اشتراک‌های ثبت‌شده، حتی اکانت‌های غیرفعال یا منقضی، به تعداد روز واردشده افزایش می‌یابد. تاریخ شروع، حجم، مصرف و فعال/غیرفعال بودن سرویس تغییر نمی‌کند. اکانت‌های پاک‌شده یا بدون اتصال پنل نادیده گرفته می‌شوند.',
+        '<label class="admin-field">تعداد روز برای افزودن<input id="customerBulkDaysInput" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="مثلاً ۳ روز"></label><div class="form-actions"><button class="btn-primary" type="button" data-bulk-days-review>بازبینی و تأیید</button><button class="outline-btn" type="button" data-admin-cancel>انصراف</button></div>');
+    }
     async function loadCustomers() {
       if(!liveMode||!adminRole){renderPreviewCustomers();return;}
       const q=document.getElementById('customerSearch').value.trim();
@@ -4309,6 +4314,7 @@
         invalid_bot_username:'نام کاربری ربات معتبر نیست.',invalid_support_username:'شناسهٔ پشتیبانی معتبر نیست.',
         invalid_card_number:'شمارهٔ کارت باید بین ۱۲ تا ۱۹ رقم باشد.',
         automatic_payment_not_configured:'پرداخت خودکار هنوز آماده نیست: شماره کارت را ثبت کنید و روی سرور «sudo bash /opt/tiznetvpn/update.sh --yes» را اجرا کنید تا Secret ساخته شود.',
+        invalid_days:'تعداد روز باید عدد صحیح بین ۱ تا ۳۶۵۰ باشد.',bulk_add_days_in_progress:'یک عملیات افزودن روز در حال اجراست؛ ابتدا همان عملیات را ادامه دهید.',bulk_add_days_processing:'بسته‌ای از اکانت‌ها همین حالا در حال پردازش است؛ کمی صبر کنید.',
         invalid_free_subscription_volume:'حجم اشتراک رایگان باید بین صفر و یک میلیون گیگ باشد.',invalid_free_subscription_days:'مدت اشتراک رایگان باید بین ۱ تا ۳۶۵۰ روز باشد.',invalid_free_subscription_policy:'سیاست دریافت اشتراک رایگان معتبر نیست.',free_subscription_policy_required:'پیش از فعال‌کردن اشتراک رایگان، یک سیاست دریافت انتخاب کنید.',free_subscription_panel_unavailable:'برای اشتراک رایگان، یک پنل فعال و کامل انتخاب کنید.',invalid_free_subscription_panel:'شناسهٔ پنل اشتراک رایگان معتبر نیست.',
         invalid_retention_paid_grace_days:'مهلت تمدید باید عددی بین ۰ تا ۶۰ روز باشد.',
         invalid_retention_enabled:'مقدار پاک‌سازی خودکار معتبر نیست.',
@@ -5894,6 +5900,17 @@
     }
     async function handleAdminConfirm() {
       const ctx=adminModalContext;if(!ctx)return;
+      if(ctx.type==='bulkAddDays'){
+        const status=document.getElementById('adminActionStatus');const confirm=document.querySelector('[data-admin-confirm]');if(confirm)confirm.disabled=true;
+        const showJob=job=>{if(status)status.textContent='بررسی‌شده '+fmt(job.processed||0)+' · به‌روزشده '+fmt(job.extended||0)+' · ردشده '+fmt(job.skipped||0)+' · خطا '+fmt(job.failed||0);};
+        try{
+          let result=await api('/api/miniapp/admin/subscriptions/add-days',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',days:ctx.days})});
+          showJob(result.job||{});
+          while(result.has_more){result=await api('/api/miniapp/admin/subscriptions/add-days',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'continue'})});showJob(result.job||{});}
+          showJob(result.job||{});if(status)status.textContent+=' · عملیات کامل شد.';toast('افزودن روزها پایان یافت.');
+        }catch(e){if(status)status.textContent=adminErrorText(e.message,e.data&&e.data.detail);toast(adminErrorText(e.message,e.data&&e.data.detail));if(confirm)confirm.disabled=false;return;}
+        if(confirm)confirm.disabled=false;return;
+      }
       if(ctx.type==='order')return runAdminOrderAction(ctx.id,{action:'approve'},'approve');
       if(ctx.type==='manualApprove'){
         const check=document.getElementById('manualPaymentReceivedConfirm');
@@ -6543,7 +6560,8 @@
     document.getElementById('plansPeriod').addEventListener('change',()=>loadPlans().catch(()=>toast('گزارش پلن‌ها بارگذاری نشد.')));
     document.getElementById('planCreate').addEventListener('click',()=>{if(!livePanels.length)loadManagedPlans().then(()=>openPlanEditor(null)).catch(()=>toast('فهرست سرورها بارگذاری نشد.'));else openPlanEditor(null);});
     document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();saveSettingsForm(e.target);});
-    document.getElementById('customerFreeClaim').addEventListener('click',()=>claimFreeSubscription());
+      document.getElementById('customerFreeClaim').addEventListener('click',()=>claimFreeSubscription());
+      const customerBulkDaysButton=document.getElementById('customerBulkAddDays');if(customerBulkDaysButton)customerBulkDaysButton.addEventListener('click',openBulkAddDaysForm);
     document.getElementById('customerWalletCharge').addEventListener('click',openWalletTopup);
     document.getElementById('customerWalletHistory').addEventListener('click',()=>{setCustomerTab('history');window.scrollTo({top:0,behavior:'smooth'});});
     document.getElementById('referralCopyLink').addEventListener('click',()=>copyReferralLink());
@@ -6597,6 +6615,7 @@
       const orderAction=e.target.closest('[data-order-admin-action]');if(orderAction){const ctx=adminModalContext;const order=ctx&&ctx.order;if(orderAction.dataset.orderAdminAction==='approve'){renderAdminConfirm({type:'order',id:orderAction.dataset.orderId,order:order},'تأیید و پردازش سفارش','پرداخت ثبت‌شده را بررسی کرده‌اید؟ با تأیید، Worker سرویس/اشتراک را پردازش می‌کند.','تأیید پرداخت و پردازش');}else if(orderAction.dataset.orderAdminAction==='approve_manual'){renderAdminConfirm({type:'manualApprove',id:orderAction.dataset.orderId,order:order},'تأیید دستی پرداخت و تحویل','این مسیرِ استثنایی رسید یا تأیید خودکار را دور می‌زند. فقط پس از مشاهدهٔ واقعی وجه در حساب مقصد ادامه دهید؛ اگر وضعیت پرداخت قبلی نامعلوم است، مشتری را به پرداخت دوباره راهنمایی نکنید.','ثبت تأیید دستی و تحویل');}else if(orderAction.dataset.orderAdminAction==='reject')renderRejectOrderForm(orderAction.dataset.orderId,order);else if(orderAction.dataset.orderAdminAction==='edit'&&order)renderOrderEdit(order);return;}
       const orderBack=e.target.closest('[data-order-back]');if(orderBack){openAdminOrder(orderBack.dataset.orderBack);return;}
       const orderRejectConfirm=e.target.closest('[data-order-reject-confirm]');if(orderRejectConfirm){confirmRejectOrder();return;}
+      const bulkDaysReview=e.target.closest('[data-bulk-days-review]');if(bulkDaysReview){const input=document.getElementById('customerBulkDaysInput');const days=Number(input&&input.value);if(!Number.isInteger(days)||days<1||days>3650){toast('تعداد روز باید عدد صحیح بین ۱ تا ۳۶۵۰ باشد.');return;}renderAdminConfirm({type:'bulkAddDays',days:days},'تأیید افزودن روز به همهٔ اکانت‌ها','عملیات روی همهٔ اشتراک‌های ثبت‌شده انجام می‌شود. برای هر اکانت موفق، فقط مقدار مدت اعتبار افزایش می‌یابد؛ عملیات را فقط یک‌بار آغاز کنید.','شروع افزودن روزها');return;}
       const customerAction=e.target.closest('[data-customer-action]');if(customerAction){const ctx=adminModalContext,action=customerAction.dataset.customerAction;const customer=ctx&&ctx.customer;const amount=document.getElementById('customerAdminAmount')?.value||'';const notifyText=document.getElementById('customerNotifyText')?.value||'';if((action==='credit'||action==='debit')&&!amount){toast('مبلغ را وارد کنید.');return;}if(action==='notify'&&notifyText.trim().length<2){toast('متن پیام را وارد کنید.');return;}const labels={credit:'شارژ کیف پول',debit:'کسر از کیف پول',ban:'مسدودسازی مشتری',unban:'رفع مسدودی مشتری',notify:'ارسال پیام مستقیم',promote_agent:'ارتقا به نماینده',demote_agent:'برکناری از نمایندگی'};renderAdminConfirm({type:'customer',id:customerAction.dataset.customerId,action:action,amount:amount,text:notifyText,customer:customer},labels[action]||'عملیات مشتری','این عملیات روی حساب مشتری اثر می‌گذارد. پس از تأیید، نتیجه در Worker ثبت می‌شود.','تأیید عملیات');return;}
       const withdraw=e.target.closest('[data-withdraw-action]');if(withdraw){const action=withdraw.dataset.withdrawAction;renderAdminConfirm({type:'withdrawal',id:withdraw.dataset.withdrawId,action:action},action==='approve'?'تأیید برداشت':'رد و برگشت وجه',action==='approve'?'تأیید کنید که مبلغ برداشت به کارت مقصد پرداخت شده است.':'درخواست رد می‌شود و مبلغ به کیف پول مشتری برمی‌گردد.','تأیید');return;}
       const confirm=e.target.closest('[data-admin-confirm]');if(confirm){handleAdminConfirm();return;}

@@ -128,8 +128,8 @@ gradle :app:assembleRelease      # خروجی: app/build/outputs/apk/release/app
 فایل APK در Artifacts همان اجرا آماده است. نسخه در `android/gradle.properties` است:
 
 ```
-tiznet.versionCode=2      # با هر انتشار یکی زیاد شود
-tiznet.versionName=1.1.0
+tiznet.versionCode=4      # نسخهٔ فعلی؛ با هر انتشار یکی زیاد شود
+tiznet.versionName=1.3.0
 ```
 
 ## امنیت و حریم خصوصی
