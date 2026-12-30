@@ -3770,7 +3770,7 @@
           <div class="cv-pending-list" id="customerPendingOrders"></div>
           <article class="panel customer-history-panel">
             <div class="panel-head"><div><h3>سابقه و پیگیری سفارش‌ها</h3></div><span class="status pending">۵۰ مورد اخیر</span></div>
-            <div class="table-wrap customer-history-table"><table><thead><tr><th>شناسه</th><th>نوع</th><th>پلن / سرور</th><th>مبلغ</th><th>روش</th><th>تاریخ</th><th>وضعیت</th><th>پیگیری</th></tr></thead><tbody id="customerOrdersBody"><tr><td colspan="8" style="text-align:center;color:#7cc0f0;padding:24px">برای نمایش سابقه، مینی‌اپ را از داخل تلگرام باز کنید.</td></tr></tbody></table></div>
+            <div class="table-wrap customer-history-table"><table><thead><tr><th>شناسه</th><th>نوع</th><th>پلن / سرور</th><th>مبلغ</th><th>روش</th><th>تاریخ</th><th>وضعیت</th><th>جزئیات</th></tr></thead><tbody id="customerOrdersBody"><tr><td colspan="8" style="text-align:center;color:#7cc0f0;padding:24px">برای نمایش سابقه، مینی‌اپ را از داخل تلگرام باز کنید.</td></tr></tbody></table></div>
             <div class="mini-note" id="customerOrdersNote">وضعیت سفارش‌های در انتظار تأیید در همین صفحه قابل پیگیری است.</div>
           </article>
         </div>
@@ -5310,10 +5310,10 @@
       if(body)body.innerHTML=rows.map(o=>{
         const id=String(o.id||'');
         const amount=o.status==='pending'&&o.pay_amount!=null?`<span class="cell"><strong>${money(o.pay_amount)}</strong><small class="cell-sub">مبلغ دقیق انتقال</small></span>`:`<span class="cell">${money(o.amount||0)}</span>`;
-        const follow=o.status==='pending'&&id?`<button class="order-follow" data-track-order="${esc(id)}">پیگیری</button>`:'—';
-        return `<tr><td><span class="order-id">${esc(id||'—')}</span></td><td><span class="type-pill">${esc(o.type_label||typeText(o))}</span></td><td><span class="cell">${esc(o.plan||'—')}</span></td><td>${amount}</td><td><span class="cell">${esc(o.method||'نامشخص')}</span></td><td><span class="cell">${esc(fmtDate(o.created_at))}</span></td><td><span class="status ${safeState(o)}">${esc(o.status_label||statusText(o))}</span></td><td>${follow}</td></tr>`;
+        const detail=id?`<button class="order-follow" type="button" data-track-order="${esc(id)}">جزئیات</button>`:'—';
+        return `<tr><td><span class="order-id">${esc(id||'—')}</span></td><td><span class="type-pill">${esc(o.type_label||typeText(o))}</span></td><td><span class="cell">${esc(o.plan||'—')}</span></td><td>${amount}</td><td><span class="cell">${esc(o.method||'نامشخص')}</span></td><td><span class="cell">${esc(fmtDate(o.created_at))}</span></td><td><span class="status ${safeState(o)}">${esc(o.status_label||statusText(o))}</span></td><td>${detail}</td></tr>`;
       }).join('')||'<tr><td colspan="8" style="text-align:center;color:#82a4bc;padding:24px">سفارشی در فهرست ثبت‌شده پیدا نشد.</td></tr>';
-      const note=document.getElementById('customerOrdersNote');if(note)note.textContent=(partial?'فقط ۵۰ سفارش اخیر نمایش داده می‌شود. ':'')+'سفارش‌های باز را با دکمهٔ «پیگیری» به‌روز کنید.';
+      const note=document.getElementById('customerOrdersNote');if(note)note.textContent=(partial?'فقط ۵۰ سفارش اخیر نمایش داده می‌شود. ':'')+'برای دیدن همهٔ مشخصات و لینک اشتراک، «جزئیات» هر سفارش را باز کنید.';
     }
     function renderCustomerTransactions(items, partial) {
       const box=document.getElementById('customerTransactionsList');
