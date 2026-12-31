@@ -1421,7 +1421,7 @@ assert(miniAppSource.indexOf('id="customerTabHome"') < miniAppSource.indexOf('cl
 assert(miniAppSource.includes('data-agent-list-toggle=') && miniAppSource.includes('غیرفعال‌کردن'), 'فهرست نمایندگان دکمهٔ مستقیم فعال/غیرفعال‌کردن با تأیید دارد');
 const tinyFontSizes=[...(miniAppSource.matchAll(/font-size:\s*([0-9.]+)px/g))].map(m=>Number(m[1])).filter(n=>n<10);
 assert(tinyFontSizes.length===0, 'هیچ متن رابطی با اندازهٔ کمتر از ۱۰ پیکسل باقی نمانده است');
-assert(workerSource.includes("const VERSION = '1.8.65';"), 'شمارهٔ نسخهٔ واحد سرور 1.8.65 در وضعیت اتصال نمایش داده می‌شود');
+assert(workerSource.includes("const VERSION = '1.8.66';"), 'شمارهٔ نسخهٔ واحد سرور 1.8.66 در وضعیت اتصال نمایش داده می‌شود');
 assert(miniAppSource.includes('id="settingsEditorPanel"') && miniAppSource.includes('data-stab="look"') && miniAppSource.includes('function showSettingsGroup') && !miniAppSource.includes('settingCommission') && !miniAppSource.includes('settingMinWithdraw'), 'تنظیمات مینی‌اپ همچنان گروه‌بندی شده و کارت‌های «درصد کمیسیون» و «حداقل برداشت» حذف‌اند');
 const hueOfRgbWinter = (r, g, b) => {
   const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return 0;let h;

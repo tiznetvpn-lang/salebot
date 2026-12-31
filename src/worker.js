@@ -2312,7 +2312,7 @@ var qrcode = function() {
 }));
 
 
-const VERSION = '1.8.65';
+const VERSION = '1.8.66';
 const STATE_TTL = 1800; // ثانیه — انقضای وضعیت انتظار ورودی کاربر
 const SHETAB_AMOUNT_TTL = 30 * 86400; // رزرو مبلغ یکتا پس از سفارش/پرداخت
 const SHETAB_ORDER_TTL_MS = 45 * 60 * 1000;    // سفارش خودکار پرداخت‌نشده پس از این مدت آزاد می‌شود
@@ -2666,6 +2666,7 @@ const DEFAULT_SETTINGS = {
   card_holder: '',
   card_manual_enabled: true,  // کارت‌به‌کارت دستی (رسید + تأیید ادمین)
   card_auto_enabled: false,   // کارت‌به‌کارت خودکار Shetab؛ نیازمند فعال‌سازی صریح ادمین
+  sales_enabled: true,
   commission: 10,       // درصد پورسانت نمایندگی
   min_withdraw: 50000,   // حداقل مبلغ برداشت (تومان)
   total_revenue: 0,
@@ -5120,6 +5121,7 @@ async function chatBuyStart(env, chatId, u, messageId) {
 }
 
 async function chatShowChatPlans(env, chatId, u, panelId, subSid, messageId) {
+  if ((await getCfg(env)).sales_enabled === false) { await clearState(env, u.tg_id); await msg(env, chatId, '⛔ فروشگاه موقتاً بسته است.', mainBotReplyMarkup()); return true; }
   const panels = await getPanels(env);
   const panel = panels[panelId];
   if (!isRecordEnabled(panel)) {
@@ -5249,7 +5251,7 @@ async function chatCancelOrderRecord(env, order, by, reason) {
 }
 
 /** متن راهنمای پرداخت کارت‌به‌کارت برای یک سفارش باز. */
-function chatCardInstructions(order) {
+function chatCardInstructions(order, includeCard) {
   const cfgCard = String(order.payment_card_number || '').replace(/\s/g, '');
   const exact = Number(order.pay_amount == null ? order.amount : order.pay_amount);
   const lines = [
@@ -5261,12 +5263,13 @@ function chatCardInstructions(order) {
     lines.push('✅ <b>مبلغ دقیق واریز (تومان): ' + fmtToman(exact) + '</b>');
     lines.push('🏦 <b>معادل ریالی برای اپ بانک: ' + fmtRialFromToman(exact) + '</b>');
   }
-  if (cfgCard) lines.push('💳 شماره کارت:\n<code>' + esc(cfgCard) + '</code>');
+  if (cfgCard && includeCard !== false) lines.push('💳 شماره کارت:\n<code>' + esc(cfgCard) + '</code>');
   if (order.payment_card_holder) lines.push('👤 به‌نام: ' + esc(order.payment_card_holder));
   return lines.join('\n');
 }
 
 async function chatPlaceOrder(env, chatId, u, ctx, method) {
+  if ((await getCfg(env)).sales_enabled === false) { await clearState(env, u.tg_id); await msg(env, chatId, '⛔ فروشگاه موقتاً بسته است.', mainBotReplyMarkup()); return true; }
   const target = await chatResolveTarget(env, u, ctx);
   if (!target.ok) {
     await clearState(env, u.tg_id);
@@ -5364,7 +5367,7 @@ async function chatPlaceOrder(env, chatId, u, ctx, method) {
   if (open) {
     if (String(open.discount_code || '') === String(discount ? discount.code : '') && (open.payment_method === 'manual' || open.payment_method === 'shetab')) {
       await setState(env, u.tg_id, 'cw_receipt', { order_id: String(open.id) });
-      await msg(env, chatId, '🧾 <b>همین سفارش هنوز باز است</b> (سفارش تازه ساخته نشد):\n\n' + chatCardInstructions(open) +
+      await msg(env, chatId, '🧾 <b>همین سفارش هنوز باز است</b> (سفارش تازه ساخته نشد):\n\n' + chatCardInstructions(open, (await getCfg(env)).sales_enabled !== false) +
         '\n\nبعد از واریز، <b>عکس رسید یا شمارهٔ پیگیری</b> را همین‌جا بفرستید.\nبرای لغو این سفارش عبارت «لغو» را بفرستید.', mainBotReplyMarkup());
       return true;
     }
@@ -5388,7 +5391,7 @@ async function chatPlaceOrder(env, chatId, u, ctx, method) {
       }
     }
     await setState(env, u.tg_id, 'cw_receipt', { order_id: String(order.id) });
-    await msg(env, chatId, '💳 <b>پرداخت کارت‌به‌کارت دستی</b>\n\n' + chatCardInstructions(order) +
+    await msg(env, chatId, '💳 <b>پرداخت کارت‌به‌کارت دستی</b>\n\n' + chatCardInstructions(order, (await getCfg(env)).sales_enabled !== false) +
       '\n\n✅ سفارش ثبت شد. بعد از واریز، <b>عکس رسید یا شمارهٔ پیگیری</b> را همین‌جا بفرستید تا برای ادمین برود.' +
       '\n⏳ معمولاً در کمتر از چند ساعت تأیید می‌شود. برای لغو سفارش، «لغو» را بفرستید.', mainBotReplyMarkup());
     return true;
@@ -5421,7 +5424,7 @@ async function chatPlaceOrder(env, chatId, u, ctx, method) {
     }
   }
   await setState(env, u.tg_id, 'cw_receipt', { order_id: String(order.id) });
-  await msg(env, chatId, '⚡ <b>پرداخت کارت‌به‌کارت خودکار</b>\n\n' + chatCardInstructions(order) +
+  await msg(env, chatId, '⚡ <b>پرداخت کارت‌به‌کارت خودکار</b>\n\n' + chatCardInstructions(order, (await getCfg(env)).sales_enabled !== false) +
     '\n\n⚠️ مبلغ را <b>دقیقاً</b> همان مبلغ اختصاصی بالا واریز کنید؛ در غیر این صورت تأیید نمی‌شود.' +
     '\n📲 بعد از رسیدن پیامک بانک به گوشی، اپ تأیید را می‌فرستد و سفارش خودکار تحویل می‌شود.' +
     '\nاگر تأیید خودکار انجام نشد، <b>عکس رسید یا شمارهٔ پیگیری</b> را همین‌جا بفرستید تا ادمین بررسی کند. سفارش دوم نسازید.' +
@@ -5507,6 +5510,7 @@ async function chatSubmitReceipt(env, u, chatId, orderId, receipt) {
 /* ---------------- شارژ کیف پول ---------------- */
 
 async function chatTopupStart(env, chatId, u) {
+  if ((await getCfg(env)).sales_enabled === false) { await msg(env, chatId, '⛔ فروشگاه موقتاً بسته است.', mainBotReplyMarkup()); return true; }
   const fresh = await getUser(env, u.tg_id) || u;
   const options = await chatPayOptions(env);
   const bank = options.filter((o) => o.method !== 'wallet');
@@ -5548,6 +5552,7 @@ async function chatTopupAmount(env, chatId, u, text, messageId) {
 }
 
 async function chatTopupPlace(env, chatId, u, amount, method) {
+  if ((await getCfg(env)).sales_enabled === false) { await clearState(env, u.tg_id); await msg(env, chatId, '⛔ فروشگاه موقتاً بسته است.', mainBotReplyMarkup()); return true; }
   const cfg = await getCfg(env);
   const base = { tg_id: u.tg_id, username: u.username, first_name: u.first_name, type: 'charge', amount: Number(amount) };
   if (method === 'manual') {
@@ -5557,7 +5562,7 @@ async function chatTopupPlace(env, chatId, u, amount, method) {
       payment_card_holder: String(cfg.card_holder || '')
     }, base));
     await setState(env, u.tg_id, 'cw_receipt', { order_id: String(order.id) });
-    await msg(env, chatId, '💳 <b>شارژ کیف پول با کارت‌به‌کارت دستی</b>\n\n' + chatCardInstructions(order) +
+    await msg(env, chatId, '💳 <b>شارژ کیف پول با کارت‌به‌کارت دستی</b>\n\n' + chatCardInstructions(order, (await getCfg(env)).sales_enabled !== false) +
       '\n\nبعد از واریز، <b>عکس رسید یا شمارهٔ پیگیری</b> را همین‌جا بفرستید.\nبرای لغو، «لغو» را بفرستید.', mainBotReplyMarkup());
     return true;
   }
@@ -5575,7 +5580,7 @@ async function chatTopupPlace(env, chatId, u, amount, method) {
     payment_card_number: String(cfg.card_number).replace(/\s/g, ''), payment_card_holder: String(cfg.card_holder || '')
   }, base));
   await setState(env, u.tg_id, 'cw_receipt', { order_id: String(order.id) });
-  await msg(env, chatId, '⚡ <b>شارژ کیف پول با کارت‌به‌کارت خودکار</b>\n\n' + chatCardInstructions(order) +
+  await msg(env, chatId, '⚡ <b>شارژ کیف پول با کارت‌به‌کارت خودکار</b>\n\n' + chatCardInstructions(order, (await getCfg(env)).sales_enabled !== false) +
     '\n\n⚠️ دقیقاً همین مبلغ اختصاصی را واریز کنید؛ تأیید با پیامک بانک انجام می‌شود.' +
     '\nاگر تأیید نشد، رسید را همین‌جا بفرستید. برای لغو، «لغو» را بفرستید.', mainBotReplyMarkup());
   return true;
@@ -5761,7 +5766,7 @@ async function chatOrderOpen(env, chatId, u, orderId) {
     '\n📌 وضعیت: <b>' + miniAppStatusLabel(order.status) + '</b>';
   if (order.status === 'pending' && (order.payment_method === 'manual' || order.payment_method === 'shetab')) {
     await setState(env, u.tg_id, 'cw_receipt', { order_id: String(order.id) });
-    text += '\n\n' + chatCardInstructions(order) +
+    text += '\n\n' + chatCardInstructions(order, (await getCfg(env)).sales_enabled !== false) +
       '\n\nبعد از واریز، <b>عکس رسید یا شمارهٔ پیگیری</b> را همین‌جا بفرستید.\nبرای لغو این سفارش، «لغو» را بفرستید.';
   } else if (order.status === 'pending') {
     text += '\n\nاین سفارش در حال پردازش است؛ چند لحظه بعد دوباره بررسی کنید.';
@@ -6127,6 +6132,7 @@ async function chatAgentRedeemPoints(env, chatId, u) {
 }
 
 async function chatAgentStep(env, u, chatId, step, d, text) {
+  if ((await getCfg(env)).sales_enabled === false && ['cw_agent_plan','cw_agent_name','cw_agent_rplan'].includes(step)) { await clearState(env,u.tg_id); await msg(env,chatId,'⛔ فروشگاه موقتاً بسته است.',mainBotReplyMarkup()); return true; }
   const data = d || {};
   const cancel = chatWizardCancelText(text);
 
@@ -6348,6 +6354,7 @@ function plansForPanel(plans, pid) {
 }
 
 async function showPanels(env, chatId, messageId) {
+  if ((await getCfg(env)).sales_enabled === false) { const t = '⛔ فروشگاه موقتاً بسته است.'; if (messageId) await editMsg(env, chatId, messageId, t, KB([[BTN('◀️ برگشت', 'home')]])); else await msg(env, chatId, t, KB([[BTN('◀️ برگشت', 'home')]])); return; }
   const panels = enabledPanels(await getPanels(env));
   if (!panels.length) {
     const t = '😔 در حال حاضر سرور فعالی برای فروش وجود ندارد.\nلطفاً بعداً تلاش کنید یا به پشتیبانی پیام بدید.';
@@ -6417,6 +6424,7 @@ async function showPlanDetail(env, chatId, messageId, u, pid, plid, sid) {
 async function cardPayStart(env, chatId, u, kind, a, b) {
   // kind: buy → a=pid b=plid | renew → a=sid b=plid | charge → a=amount
   const cfg = await getCfg(env);
+  if (cfg.sales_enabled === false) { await msg(env, chatId, '⛔ فروشگاه موقتاً بسته است.', mainBotReplyMarkup()); return; }
   if (cfg.card_manual_enabled === false) {
     await msg(env, chatId, '❌ کارت‌به‌کارت دستی توسط ادمین غیرفعال شده است.', KB([[BTN('◀️ برگشت', 'home')]]));
     return;
@@ -7043,6 +7051,7 @@ async function showWallet(env, chatId, messageId, u) {
 
 async function showCharge(env, chatId, messageId) {
   const cfg = await getCfg(env);
+  if (cfg.sales_enabled === false) { const t='⛔ فروشگاه موقتاً بسته است.'; if(messageId) await editMsg(env,chatId,messageId,t,KB([[BTN('◀️ برگشت','wallet')]])); else await msg(env,chatId,t,KB([[BTN('◀️ برگشت','wallet')]])); return; }
   if (cfg.card_manual_enabled === false || !cfg.card_number) {
     const t = '➕ <b>شارژ کیف پول</b>\n\n❌ شارژ از طریق کارت‌به‌کارت دستی در حال حاضر غیرفعال است.';
     const rows = [[BTN('◀️ برگشت', 'wallet')]];
@@ -7550,6 +7559,7 @@ async function adminRetention(env, chatId, messageId) {
 
 async function adminSettings(env, chatId, messageId) {
   const cfg = await getCfg(env);
+  const salesOn = cfg.sales_enabled !== false;
   const manualOn = cfg.card_manual_enabled !== false;
   const autoOn = cfg.card_auto_enabled === true;
   const inlineOn = chatInlineSettingEnabled(cfg);
@@ -7566,6 +7576,7 @@ async function adminSettings(env, chatId, messageId) {
     '\n📞 پشتیبانی: ' + (cfg.support ? '@' + esc(String(cfg.support).replace(/^@/, '')) : '—') +
     '\n🎁 درصد پورسانت: ' + faNum(cfg.commission) + '٪' +
     '\n💸 حداقل برداشت: ' + fmtToman(cfg.min_withdraw) +
+    '\n🛍 فروشگاه: ' + (salesOn ? 'باز ✅' : 'بسته ⛔') +
     '\n\n💳 کارت‌به‌کارت دستی: ' + (manualOn ? 'روشن ✅' : 'خاموش ⛔') +
     '\n⚡ کارت‌به‌کارت خودکار: ' + autoStatus +
     (autoMissing.length ? '\n❌ برای فعال‌شدن لازم است: ' + autoMissing.join(' + ') : '') +
@@ -7574,7 +7585,8 @@ async function adminSettings(env, chatId, messageId) {
     '\n<i>دکمه‌های شیشه‌ای برای مشتریانی است که مینی‌اپ را باز نمی‌کنند؛ خرید و همهٔ بخش‌ها داخل چت کار می‌کند.</i>' +
     '\n<i>این کلید در حالت اپ‌محور (MINIAPP_ONLY_MODE) اثر دارد؛ در حالت کلاسیک همان طراحی قبلی می‌ماند.</i>';
   const rows = [
-    [BTN('🤖 یوزرنیم ربات', 's_bot'), BTN('📞 پشتیبانی', 's_sup')],
+    [BTN(salesOn ? '🔒 بستن فروشگاه' : '🟢 بازکردن فروشگاه', 's_sales'), BTN('🤖 یوزرنیم ربات', 's_bot')],
+    [BTN('📞 پشتیبانی', 's_sup')],
     [BTN('🎁 درصد پورسانت', 's_com'), BTN('💸 حداقل برداشت', 's_minwd')],
     [BTN(manualOn ? '⛔ خاموش‌کردن کارت‌به‌کارت دستی' : '✅ روشن‌کردن کارت‌به‌کارت دستی', 's_pay_manual')],
     [BTN(autoOn ? '⛔ خاموش‌کردن کارت‌به‌کارت خودکار' : '✅ روشن‌کردن کارت‌به‌کارت خودکار', 's_pay_auto')],
@@ -8751,6 +8763,12 @@ async function onCallback(env, q, origin) {
       'نامشخص (بدون تاریخ معتبر): ' + faNum(summary.unknown) + ' · ناموفق: ' + faNum(summary.failed),
       KB([[BTN('◀️ نگهداری پنل', 's_retn')]]));
     return;
+  }
+  if (data === 's_sales') {
+    if (!await needAdmin()) return;
+    const cfg = await getCfg(env); cfg.sales_enabled = cfg.sales_enabled === false; await saveCfg(env, cfg);
+    await ansCb(env, q.id, cfg.sales_enabled ? 'فروشگاه باز شد ✅' : 'فروشگاه بسته شد ⛔');
+    await adminSettings(env, chatId, messageId); return;
   }
   if (data === 's_pay_manual') {
     if (!await needAdmin()) return;
@@ -11731,18 +11749,20 @@ async function miniAppCustomerData(env, user) {
     subscriptions: subscriptions.filter(Boolean), subscriptions_partial: allSubIds.length > subIds.length,
     orders: orders, orders_partial: orderIndex.has_more || orderIndex.key_count > 50,
     transactions: transactions.slice(0, 50), transactions_partial: orderIndex.has_more || ledgerIndex.has_more || withdrawalIndex.has_more || transactions.length > 50,
-    pending_orders: pendingOrders, plans: products,
+    pending_orders: pendingOrders, plans: cfg.sales_enabled === false ? [] : products,
+    sales_enabled: cfg.sales_enabled !== false,
     free_subscription: freeSubscription,
     support: String(cfg.support || ''),
     payment_options: {
-      manual: cfg.card_manual_enabled !== false && !!cfg.card_number,
-      automatic: cfg.card_auto_enabled === true && !!await resolveShetabSecret(env) && !!cfg.card_number
+      manual: cfg.sales_enabled !== false && cfg.card_manual_enabled !== false && !!cfg.card_number,
+      automatic: cfg.sales_enabled !== false && cfg.card_auto_enabled === true && !!await resolveShetabSecret(env) && !!cfg.card_number
     },
     wallet_topup: {
       min: MINIAPP_TOPUP_MIN, max: MINIAPP_TOPUP_MAX,
       presets: MINIAPP_TOPUP_PRESETS.slice(),
-      manual: cfg.card_manual_enabled !== false && !!cfg.card_number,
-      automatic: cfg.card_auto_enabled === true && !!await resolveShetabSecret(env) && !!cfg.card_number
+      enabled: cfg.sales_enabled !== false,
+      manual: cfg.sales_enabled !== false && cfg.card_manual_enabled !== false && !!cfg.card_number,
+      automatic: cfg.sales_enabled !== false && cfg.card_auto_enabled === true && !!await resolveShetabSecret(env) && !!cfg.card_number
     }
   };
 }
@@ -11842,7 +11862,7 @@ async function miniAppOrderPayload(env, order) {
       created_at: Number(order.created_at || 0), updated_at: Number(order.updated_at || 0),
       fulfillment_error: !!order.fulfillment_error
     },
-    payment: isOpenBankOrder ? {
+    payment: isOpenBankOrder && cfg.sales_enabled !== false ? {
       card_number: cardNumber,
       card_holder: String(order.payment_card_holder || cfg.card_holder || ''),
       amount_toman: payAmount,
@@ -12038,6 +12058,7 @@ async function miniAppCreateCheckout(env, user, body) {
   const plans = await getPlans(env);
   const panels = await getPanels(env);
   const cfg = await getCfg(env);
+  if (cfg.sales_enabled === false) return { data: { ok: false, error: 'sales_closed' }, status: 403 };
   const subSid = String(data.sub_sid || '').slice(0, 40);
   const type = subSid ? 'renew' : 'buy';
   let panelId = String(data.panel_id || '').slice(0, 40);
@@ -12203,6 +12224,7 @@ async function miniAppCreateWalletTopup(env, user, body) {
     return { data: { ok: false, error: 'invalid_topup_amount', min: MINIAPP_TOPUP_MIN, max: MINIAPP_TOPUP_MAX }, status: 400 };
   }
   const cfg = await getCfg(env);
+  if (cfg.sales_enabled === false) return { data: { ok: false, error: 'sales_closed' }, status: 403 };
   if (method === 'manual' && (cfg.card_manual_enabled === false || !cfg.card_number)) {
     return { data: { ok: false, error: 'manual_payment_disabled' }, status: 403 };
   }
@@ -12251,6 +12273,7 @@ function miniAppAdminSettingsView(cfg, env, secretReady) {
       welcome: String(cfg.welcome || ''), card_number: String(cfg.card_number || ''),
       card_holder: String(cfg.card_holder || ''), commission: Number(cfg.commission || 0),
       min_withdraw: Number(cfg.min_withdraw || 0),
+      sales_enabled: cfg.sales_enabled !== false,
       card_manual_enabled: cfg.card_manual_enabled !== false,
       card_auto_enabled: cfg.card_auto_enabled === true,
       automatic_ready: !!secretReady && !!cfg.card_number,
@@ -12317,7 +12340,7 @@ async function miniAppAdminUpdateSettings(env, body) {
     cfg.chat_inline_user_set = true;
     resetChatInlineCache();
   }
-  for (const key of ['card_manual_enabled', 'card_auto_enabled']) {
+  for (const key of ['card_manual_enabled', 'card_auto_enabled', 'sales_enabled']) {
     if (has(key) && typeof data[key] !== 'boolean') return { data: { ok: false, error: 'invalid_' + key }, status: 400 };
     if (has(key)) cfg[key] = data[key];
   }

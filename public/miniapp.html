@@ -3521,6 +3521,7 @@
             <label class="settings-wide">متن خوش‌آمدگویی<textarea id="settingWelcome" rows="3" maxlength="1200" placeholder="متن خوش‌آمدگویی فروشگاه"></textarea></label>
           </div>
           <div class="settings-toggles" data-sgroup="shop">
+            <label class="toggle-row"><input id="settingSalesEnabled" type="checkbox"><span class="switch-ui"></span><span><strong>بازبودن فروشگاه</strong><small>با بستن فروش، خرید و تمدید پلن و شارژ کیف پول در چت و Mini App متوقف می‌شود؛ سوابق قبلی باقی می‌ماند.</small></span></label>
             <label class="toggle-row"><input id="settingChatInline" type="checkbox"><span class="switch-ui"></span><span><strong>دکمه‌های شیشه‌ای در چت</strong><small>مشتری‌ای که مینی‌اپ برایش باز نمی‌شود، خرید و همهٔ بخش‌ها را با دکمه‌های داخل چت انجام می‌دهد (خرید، اشتراک‌ها، کیف پول، سفارش‌ها، پشتیبانی و برگشت به منو). خاموش‌کردنش تمام دکمه‌های شیشه‌ای مشتری را برمی‌دارد.</small></span></label>
           </div>
           <div class="settings-grid" data-sgroup="pay">
@@ -4495,6 +4496,7 @@
       set('settingBotUsername',settings.bot_username||'');set('settingSupport',settings.support||'');
       set('settingCardNumber',settings.card_number||'');set('settingCardHolder',settings.card_holder||'');
       set('settingWelcome',settings.welcome||'');
+      const sales=document.getElementById('settingSalesEnabled');if(sales)sales.checked=settings.sales_enabled!==false;
       const manual=document.getElementById('settingManualEnabled');if(manual)manual.checked=!!settings.card_manual_enabled;
       const auto=document.getElementById('settingAutoEnabled');if(auto){auto.checked=!!settings.card_auto_enabled;auto.disabled=false;}
       const freeEnabled=document.getElementById('settingFreeEnabled');if(freeEnabled)freeEnabled.checked=!!settings.free_subscription_enabled;
@@ -4538,6 +4540,7 @@
         card_number:document.getElementById('settingCardNumber').value,
         card_holder:document.getElementById('settingCardHolder').value,
         welcome:document.getElementById('settingWelcome').value,
+        sales_enabled:document.getElementById('settingSalesEnabled').checked,
         card_manual_enabled:document.getElementById('settingManualEnabled').checked,
         card_auto_enabled:document.getElementById('settingAutoEnabled').checked,
         free_subscription_enabled:document.getElementById('settingFreeEnabled').checked,
@@ -5509,14 +5512,15 @@
         const qrButton=!isPreview&&s.sid?`<button class="outline-btn" data-subscription-qr="${esc(s.sid)}">QR و کپی لینک</button>`:'';
         return `<article class="cv-sub" tabindex="0" data-subscription-detail="${esc(s.sid||'')}" aria-label="جزئیات اشتراک ${esc(s.plan_name||'')}"><div class="cv-sub-head"><div><strong>${esc(s.plan_name||'اشتراک')} · ${esc(s.panel_name||'سرور')}</strong><small>${esc(s.status_label||'وضعیت نامشخص')}${esc(remain)}${s.expires_at?' · انقضا '+esc(fmtDate(s.expires_at)):''}</small></div><span class="status ${s.status==='active'?'paid':s.status==='unknown'?'pending':'failed'}">${esc(s.status_label||'نامشخص')}</span></div><div class="cv-usage"><div class="cv-usage-label"><span>مصرف</span><b>${esc(usageText)}</b></div><span class="cv-bar"><i style="width:${percent}%"></i></span></div><div class="cv-sub-actions">${qrButton}${link}${manage}</div></article>`;
       }).join('') || '<div class="empty-state">هنوز اشتراکی ثبت نشده است. از پلن‌های فروشگاه خرید کنید و وضعیت آن را همین‌جا دنبال کنید.</div>';
-      const plans=Array.isArray(data.plans)?data.plans:[];
+      const salesOpen=data.sales_enabled!==false;
+      const plans=salesOpen&&Array.isArray(data.plans)?data.plans:[];
       const plansGrid=document.getElementById('customerPlansGrid');
-      if(plansGrid)plansGrid.innerHTML=plans.map(p=>{
+      if(plansGrid)plansGrid.innerHTML=salesOpen?plans.map(p=>{
         const unlimited=Number(p.gb)===0||Number(p.gb)>=100000;
         const size=unlimited?'نامحدود':fmt(p.gb)+' گیگ';
         const buy=!isPreview&&p.panel_id&&p.plan_id?`<button class="cv-buy" type="button" data-buy-panel="${esc(p.panel_id)}" data-buy-plan="${esc(p.plan_id)}"><span>خرید</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`:'<button class="cv-buy" type="button" data-demo-action><span>مشاهده</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>';
         return `<article class="cv-card cv-plan"><div class="cv-plan-top"><div class="cv-plan-title"><svg class="cv-winter-art" viewBox="0 0 96 72" role="img" aria-label="آدم‌برفی و بلورهای برف"><title>آدم‌برفی و بلورهای برف</title><g fill="none" stroke="#c8edff" stroke-width="2" stroke-linecap="round"><path d="M18 11v24M8 17l20 12M28 17 8 29M15 14l3 3 3-3M15 32l3-3 3 3M8 17l4 1M28 17l-4 1M8 29l4-1M28 29l-4-1"/><path d="M76 8v17M69 12l14 9M83 12l-14 9"/></g><path d="M42 62c0-12 7-20 17-20s17 8 17 20z" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><circle cx="59" cy="31" r="12" fill="#f7fcff" stroke="#b9e3f8" stroke-width="2"/><path d="M50 27l9-12 9 12z" fill="#398fc8" stroke="#b9e3f8" stroke-width="1.5"/><circle cx="55" cy="31" r="1.2" fill="#24506b"/><circle cx="63" cy="31" r="1.2" fill="#24506b"/><path d="m58 35 2 1-2 1M49 46h20" fill="none" stroke="#70bfe8" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="47" r="1.3" fill="#347faa"/><circle cx="15" cy="52" r="2" fill="#e9f8ff"/><circle cx="84" cy="48" r="2" fill="#e9f8ff"/></svg><h3>${esc(p.title||'پلن')}</h3></div><span class="cv-chip">${esc(p.panel_name||'سرور')}</span></div><div class="cv-plan-bottom"><div class="cv-specs"><div class="cv-spec"><small>حجم</small><strong>${esc(size)}</strong></div><div class="cv-spec"><small>مدت</small><strong>${fmt(p.days||0)} روز</strong></div></div><div class="cv-plan-foot"><div class="cv-price">${fmt(p.price||0)} <small>تومان</small></div>${buy}</div></div></article>`;
-      }).join('') || '<article class="cv-card cv-plan"><div class="cv-plan-top"><h3>فعلاً پلن فعالی وجود ندارد</h3></div><p class="cv-empty">برای راهنمایی با پشتیبانی فروشگاه تماس بگیرید.</p></article>';
+      }).join('') || '<article class="cv-card cv-plan"><div class="cv-plan-top"><h3>فعلاً پلن فعالی وجود ندارد</h3></div><p class="cv-empty">برای راهنمایی با پشتیبانی فروشگاه تماس بگیرید.</p></article>' : '<article class="cv-card cv-plan"><div class="cv-plan-top"><h3>فروشگاه موقتاً بسته است</h3></div><p class="cv-empty">خرید و تمدید و شارژ در حال حاضر انجام نمی‌شود.</p></article>';
       const caption=document.getElementById('customerPlansCaption');if(caption)caption.textContent=isPreview?'پیش‌نمایش طراحی؛ مبالغ نمونه‌ای.':'مبلغ‌ها به تومان؛ معادل ریالی پیش از پرداخت.';
       const notice=document.getElementById('customerNotice');if(notice)notice.textContent=isPreview?'پیش‌نمایش طراحی؛ خرید واقعی داخل Telegram.':'پرداخت و ارسال رسید، همین‌جا و بدون خروج از اپ.';
     }
@@ -5530,8 +5534,8 @@
       modalTextElement.textContent=[sub.plan_name,sub.panel_name].filter(Boolean).join(' · ');
       let html=`<div class="order-summary-box"><div>وضعیت: <strong>${esc(sub.status_label||'نامشخص')}</strong></div><div>مصرف: <strong>${esc(usage)}</strong></div><div>روزهای باقی‌مانده: <strong>${sub.days_remaining==null?'—':fmt(sub.days_remaining)+' روز'}</strong></div><div>انقضا: <strong>${esc(sub.expires_at?fmtDate(sub.expires_at):'—')}</strong></div></div><div class="usage" style="margin:12px 0"><span class="bar-track"><i class="bar-fill" style="width:${percent}%"></i></span></div>`;
       if(sub.sid)html+='<div id="subscriptionQrSlot" class="subscription-qr-slot">'+subscriptionQrMarkup({link:sub.link||'',qr_data_url:sub.qr_data_url||'',plan_title:sub.plan_name,panel_name:sub.panel_name},{heading:'QR و لینک این اشتراک'})+'</div>';
-      if(sub.sid&&sub.plan_id)html+=`<button class="btn-primary" style="width:100%;margin-bottom:10px" data-renew-sub="${esc(sub.sid)}" data-panel-id="${esc(sub.panel_id||'')}" data-plan-id="${esc(sub.plan_id)}">تمدید همین پلن</button>`;
-      if(sub.sid&&sub.plan_id)html+=`<button class="outline-btn" style="width:100%;margin-bottom:10px" data-upgrade-sub="${esc(sub.sid)}">ارتقا یا تغییر پلن</button>`;
+      if(customerData?.sales_enabled!==false&&sub.sid&&sub.plan_id)html+=`<button class="btn-primary" style="width:100%;margin-bottom:10px" data-renew-sub="${esc(sub.sid)}" data-panel-id="${esc(sub.panel_id||'')}" data-plan-id="${esc(sub.plan_id)}">تمدید همین پلن</button>`;
+      if(customerData?.sales_enabled!==false&&sub.sid&&sub.plan_id)html+=`<button class="outline-btn" style="width:100%;margin-bottom:10px" data-upgrade-sub="${esc(sub.sid)}">ارتقا یا تغییر پلن</button>`;
       if(sub.sid)html+=`<button class="table-action danger" style="width:100%;min-height:46px" data-subscription-delete="${esc(sub.sid)}">حذف اشتراک</button>`;
       if(sub.status==='unknown')html+='<div class="mini-note" style="margin-top:10px">وضعیت از پنل تأیید نشد. اگر دسترسی هنوز فعال است، قبل از اقدام با پشتیبانی تماس بگیرید.</div>';
       modalBodyElement.innerHTML=html;setModalAction('','');openModal();
@@ -6034,6 +6038,7 @@
       const p=checkoutContext.product||{};
       const balance=Number(customerData&&customerData.customer&&customerData.customer.balance||0);
       const price=Number(p.price||0);
+      if(customerData?.sales_enabled===false){modalTitleElement.textContent='فروشگاه بسته است';modalTextElement.textContent='خرید و تمدید در حال حاضر انجام نمی‌شود.';modalBodyElement.innerHTML='<div class="order-state warn">سوابق سفارش‌ها و اشتراک‌های قبلی همچنان در دسترس است.</div>';setModalAction('','');return;}
       const upgrading=checkoutContext.mode==='upgrade';
       // کد تخفیف روی مبلغِ پلن اعمال می‌شود؛ تا وقتی اعمال نشده، مبلغ پایه همان قیمت پلن است.
       // (این دو مقدار باید پیش از متن سرصفحه تعریف شوند، وگرنه خطای «قبل از مقداردهی» می‌دهد.)
@@ -6077,6 +6082,7 @@
       return html;
     }
     function openWalletTopup() {
+      if(customerData?.sales_enabled===false){toast('فروشگاه موقتاً بسته است.');return;}
       if(!liveMode){toast('شارژ کیف پول فقط داخل Mini App تلگرام انجام می‌شود.');return;}
       activeOrderId='';checkoutContext=null;stopOrderPolling();walletTopupBusy=false;
       modalTitleElement.textContent='شارژ کیف پول';
